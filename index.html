@@ -1,15 +1,193 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connor Mulholland</title>
-  <link rel="stylesheet" href="style.css">
+  <title>[Your Name] — [Your Role]</title>
+  <meta name="description" content="[One sentence about who you are and what you do. This shows up in search results and link previews.]">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>Connor Mulholland</h1>
-    <p>Placeholder.</p>
-  </main>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+
+    <!-- ============================================================
+         HEADER
+         ============================================================ -->
+    <header class="masthead">
+      <h1 class="name">[Your Name]</h1>
+      <p class="role">[Your role, e.g. Infrastructure &amp; cloud engineer]</p>
+
+      <ul class="contact">
+        <li><a href="mailto:[you@example.com]">[you@example.com]</a></li>
+        <li><a href="https://github.com/[username]">github.com/[username]</a></li>
+        <li><a href="https://linkedin.com/in/[username]">linkedin.com/in/[username]</a></li>
+        <li>[City, Country]</li>
+      </ul>
+    </header>
+
+    <main id="main">
+
+      <!-- ============================================================
+           INTRO — two or three sentences. What you do, what you're
+           moving toward, what you want to be contacted about.
+           ============================================================ -->
+      <section class="section intro">
+        <p class="lede">[Two or three sentences. Say what you do now, what
+        you're working toward, and what someone should contact you about.
+        Write it the way you'd say it out loud — no buzzwords.]</p>
+      </section>
+
+      <!-- ============================================================
+           EXPERIENCE — most recent first. Duplicate an <article> block
+           for each role. Bullets: what you changed, not what you were
+           responsible for. Numbers where you have them.
+           ============================================================ -->
+      <section class="section" aria-labelledby="experience-heading">
+        <h2 class="section-heading" id="experience-heading">Experience</h2>
+
+        <div class="timeline">
+
+          <article class="entry">
+            <p class="entry-date"><time datetime="2024">2024</time> – present</p>
+            <div class="entry-body">
+              <h3 class="entry-role">[Job title]</h3>
+              <p class="entry-org">[Organisation] · [Location or Remote]</p>
+              <ul class="entry-points">
+                <li>[What you built or changed, and what it resulted in.]</li>
+                <li>[Something with a number in it — time saved, cost cut, volume handled.]</li>
+                <li>[A technology or practice you introduced, and why it mattered.]</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="entry">
+            <p class="entry-date"><time datetime="2021">2021</time> – 2024</p>
+            <div class="entry-body">
+              <h3 class="entry-role">[Job title]</h3>
+              <p class="entry-org">[Organisation] · [Location or Remote]</p>
+              <ul class="entry-points">
+                <li>[Achievement.]</li>
+                <li>[Achievement.]</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="entry">
+            <p class="entry-date"><time datetime="2019">2019</time> – 2021</p>
+            <div class="entry-body">
+              <h3 class="entry-role">[Job title]</h3>
+              <p class="entry-org">[Organisation] · [Location or Remote]</p>
+              <ul class="entry-points">
+                <li>[Achievement.]</li>
+              </ul>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           PROJECTS — self-directed work. Link each one to a repo or a
+           live URL where you can.
+           ============================================================ -->
+      <section class="section" aria-labelledby="projects-heading">
+        <h2 class="section-heading" id="projects-heading">Projects</h2>
+
+        <div class="projects">
+
+          <article class="project">
+            <h3 class="project-name">
+              <a href="https://github.com/[username]/[repo]">[Project name]</a>
+            </h3>
+            <p class="project-desc">[What it does and why you built it. One or two
+            sentences. Then what it's made of — the interesting technical decision,
+            not an exhaustive stack list.]</p>
+          </article>
+
+          <article class="project">
+            <h3 class="project-name">
+              <a href="https://github.com/[username]/[repo]">[Project name]</a>
+            </h3>
+            <p class="project-desc">[Description.]</p>
+          </article>
+
+          <article class="project">
+            <h3 class="project-name">[Project name]</h3>
+            <p class="project-desc">[Description. Not every project needs a link —
+            drop the anchor tag if there's nothing public to point at.]</p>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SKILLS — group by what the thing is for, not by "languages /
+           frameworks / tools". Delete groups you don't need.
+           ============================================================ -->
+      <section class="section" aria-labelledby="skills-heading">
+        <h2 class="section-heading" id="skills-heading">Skills</h2>
+
+        <dl class="skills">
+          <div class="skill-group">
+            <dt>Cloud</dt>
+            <dd>[Azure, AWS, …]</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Infrastructure</dt>
+            <dd>[Docker, Terraform, Linux, …]</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Languages</dt>
+            <dd>[Python, Bash, …]</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Networking</dt>
+            <dd>[DNS, TLS, VPN, …]</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ============================================================
+           EDUCATION & CERTIFICATIONS
+           ============================================================ -->
+      <section class="section" aria-labelledby="education-heading">
+        <h2 class="section-heading" id="education-heading">Education and certifications</h2>
+
+        <div class="timeline">
+
+          <article class="entry">
+            <p class="entry-date"><time datetime="2026">2026</time></p>
+            <div class="entry-body">
+              <h3 class="entry-role">[Certification name]</h3>
+              <p class="entry-org">[Issuing body]</p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <p class="entry-date"><time datetime="2018">2018</time></p>
+            <div class="entry-body">
+              <h3 class="entry-role">[Qualification]</h3>
+              <p class="entry-org">[Institution]</p>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p>Last updated [Month Year]. Source on <a href="https://github.com/[username]/[repo]">GitHub</a>.</p>
+    </footer>
+
+  </div>
+
 </body>
 </html>
