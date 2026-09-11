@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL shortener — [Your Name]</title>
+  <meta name="description" content="A FastAPI URL shortener containerised and deployed to Azure Container Apps, with the database credential held in Key Vault and retrieved via managed identity.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+
+    <header class="masthead masthead--project">
+      <p class="backlink"><a href="../../">&larr; All projects</a></p>
+
+      <h1 class="project-title">URL shortener</h1>
+
+      <p class="project-summary">A small FastAPI service, containerised and built
+      once in CI, running unchanged on a Raspberry Pi and on Azure Container Apps.
+      The database credential lives in Key Vault and is never stored in the
+      repository, the image, or the platform configuration.</p>
+
+      <p class="meta">
+        <a href="https://github.com/connorm-lab/shortener">Source on GitHub</a>
+        &nbsp;·&nbsp;
+        Infrastructure in <a href="../shortener-infra/">shortener-infra</a>
+      </p>
+    </header>
+
+    <main id="main" class="prose">
+
+      <!-- ============================================================
+           WHY
+           ============================================================ -->
+      <section class="section" aria-labelledby="why-heading">
+        <h2 class="section-heading" id="why-heading">What this was for</h2>
+
+        <p>The application is deliberately small. A URL shortener is four
+        endpoints and one table, which means nothing about the domain competes
+        for attention with the things this project was actually built to
+        practise: containerisation, a build pipeline, externalised state, and
+        handling a credential without storing it anywhere.</p>
+
+        <p>It was built in three stages, each one adding a single capability so
+        that when something broke there was only ever one candidate. First a
+        working app with links held in a Python dictionary. Then a container
+        image built in CI and deployed to Azure. Then managed PostgreSQL, with
+        the connection string moved into Key Vault.</p>
+
+        <p class="aside">Keeping the stages separate was the most useful
+        decision in the project. Every failure that came up had a short list of
+        possible causes, because only one thing had changed since the last
+        working state.</p>
+      </section>
+
+      <!-- ============================================================
+           WHAT IT DOES
+           ============================================================ -->
+      <section class="section" aria-labelledby="api-heading">
+        <h2 class="section-heading" id="api-heading">The service</h2>
+
+        <p>Four routes. <code>POST /shorten</code> accepts a JSON body with a
+        URL, generates a random code, stores the pair, and returns the short
+        link. <code>GET /{code}</code> looks the code up and issues a 307
+        redirect. <code>GET /health</code> runs a query against the database.
+        The root path renders a minimal landing page showing the configured site
+        name and a count of stored links.</p>
+
+        <p>Request validation is handled entirely by Pydantic's
+        <code>HttpUrl</code> type, so a malformed URL returns a 422 with
+        field-level detail and no validation code was written. FastAPI generates
+        interactive OpenAPI documentation from the same type hints, which made
+        testing the deployed service straightforward without writing a client.</p>
+
+        <h3 class="sub-heading">Route ordering</h3>
+
+        <p><code>GET /{code}</code> matches any single path segment, so it has to
+        be declared last. Defined above <code>/health</code>, FastAPI would treat
+        the string <code>health</code> as a short code and the health endpoint
+        would return a 404. Reserved paths are also excluded from code generation
+        so a generated code can never shadow a real route.</p>
+      </section>
+
+      <!-- ============================================================
+           CONFIGURATION
+           ============================================================ -->
+      <section class="section" aria-labelledby="config-heading">
+        <h2 class="section-heading" id="config-heading">Configuration and secrets</h2>
+
+        <p>Every environment-specific value reaches the application through an
+        environment variable. There is no configuration file, and nothing about
+        any particular environment is baked into the image. The same image bytes
+        run locally against a containerised PostgreSQL and in Azure against a
+        managed one; only the injected configuration differs.</p>
+
+        <p>That constraint is what makes the secret handling possible. Because
+        the application only ever reads <code>DATABASE_URL</code> from its
+        environment, it neither knows nor cares that in Azure the value arrives
+        from Key Vault.</p>
+
+        <div class="code"><code>DATABASE_URL = os.environ["DATABASE_URL"]</code></div>
+
+        <p>Square brackets rather than <code>os.getenv</code>, deliberately.
+        There is no sensible default for a database connection, so a missing
+        value should stop the process at import time rather than let it start
+        and point somewhere unintended. That choice paid off during deployment —
+        the failures it produced were immediate and loud rather than subtle.</p>
+
+        <h3 class="sub-heading">How the credential reaches the container</h3>
+
+        <p>The connection string is stored as a secret in Azure Key Vault. The
+        Container App has a system-assigned managed identity, which is granted
+        the Key Vault Secrets User role on that vault. The app's
+        <code>DATABASE_URL</code> is configured as a Key Vault
+        <em>reference</em> rather than a literal, and the platform resolves it at
+        container startup using that identity.</p>
+
+        <p>The property worth stating plainly: there is no credential to store.
+        Not a client secret, not a certificate, not a connection string in an
+        environment variable that a reader on the subscription could see. The
+        platform vouches for the application's identity directly, which
+        eliminates the usual bootstrap problem of needing a credential to fetch
+        a credential.</p>
+
+        <p>The secret reference deliberately omits the version, so it resolves to
+        whatever is current. Rotating the database password becomes a single
+        vault update with no application redeployment.</p>
+
+        <p class="aside">Key Vault references resolve at container
+        <em>start</em>, not continuously. A running replica holds the value it
+        was given, so a rotated secret takes effect on the next start rather than
+        immediately.</p>
+      </section>
+
+      <!-- ============================================================
+           PIPELINE
+           ============================================================ -->
+      <section class="section" aria-labelledby="pipeline-heading">
+        <h2 class="section-heading" id="pipeline-heading">Build and deploy pipeline</h2>
+
+        <figure class="figure">
+          <ol class="flow">
+
+            <li class="flow-stage">
+              <p class="flow-where">Raspberry Pi</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Develop and commit</h3>
+                <p class="flow-detail">Written over Remote-SSH against a local
+                PostgreSQL container, with the schema applied by Alembic. The
+                built image is run with <code>docker run</code> before pushing —
+                running <code>uvicorn</code> in the working directory tests
+                different bytes than the image does.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">GitHub Actions</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Build for two architectures</h3>
+                <p class="flow-detail">A push to <code>main</code> triggers a
+                Buildx job producing <code>linux/amd64</code> and
+                <code>linux/arm64</code> from a single Dockerfile, with the arm64
+                half emulated through QEMU. Layer cache is stored in the Actions
+                cache between runs.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">GHCR</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Publish a tagged image</h3>
+                <p class="flow-detail">Pushed to GitHub Container Registry tagged
+                with the commit SHA, authenticated with the workflow's own
+                short-lived token rather than a stored credential. The SHA tag is
+                what gets deployed; <code>latest</code> exists for convenience
+                only.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Azure</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Create a revision</h3>
+                <p class="flow-detail">Container Apps pulls the image and creates
+                a new revision. The previous revision drains while the new one
+                takes traffic, so the swap is not a hard cutover.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Azure</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Resolve configuration and start</h3>
+                <p class="flow-detail">The platform authenticates to Key Vault
+                with the app's managed identity, retrieves the connection string,
+                and injects it into the container's environment. The process
+                starts, opens a pooled TLS connection to PostgreSQL, and begins
+                serving.</p>
+              </div>
+            </li>
+
+          </ol>
+
+          <figcaption class="figcaption">Deploying the new tag to Azure is still
+          a manual step. Automating it requires OIDC federation between GitHub
+          Actions and Entra ID, so the pipeline can authenticate without a stored
+          service principal secret.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============================================================
+           STRUCTURE
+           ============================================================ -->
+      <section class="section" aria-labelledby="structure-heading">
+        <h2 class="section-heading" id="structure-heading">Repository structure</h2>
+
+        <div class="tree"><code>shortener/
+├── main.py                  FastAPI app: routes and request models
+├── db.py                    Engine, model, session dependency
+├── alembic.ini              Placeholder URL; real value injected at runtime
+├── migrations/
+│   ├── env.py               Reads DATABASE_URL, targets Base.metadata
+│   └── versions/            Committed migration scripts
+├── Dockerfile
+├── .dockerignore            Excludes .venv, .git, __pycache__, .env
+├── docker-compose.yml       PostgreSQL for local development only
+├── requirements.txt         Pinned versions
+├── .env.example             Documents required variables, no values
+└── .github/workflows/
+    └── build.yml            Multi-arch build and push to GHCR</code></div>
+
+        <p>Storage is isolated in <code>db.py</code>. Route handlers receive a
+        session through FastAPI's dependency injection and never construct one
+        themselves. That separation is why replacing the in-memory dictionary
+        with PostgreSQL changed the handlers very little, and it is the same
+        boundary that would make replacing PostgreSQL tractable.</p>
+
+        <p>The compose file starts PostgreSQL only. The application runs directly
+        on the host during development so that <code>--reload</code> picks up
+        changes without a rebuild.</p>
+      </section>
+
+      <!-- ============================================================
+           DECISIONS
+           ============================================================ -->
+      <section class="section" aria-labelledby="decisions-heading">
+        <h2 class="section-heading" id="decisions-heading">Decisions worth explaining</h2>
+
+        <h3 class="sub-heading">Connection pre-ping</h3>
+
+        <p>The engine is created with <code>pool_pre_ping=True</code>, which
+        tests each pooled connection before handing it to the application.
+        Managed databases and intervening firewalls close idle connections
+        silently; without pre-ping, the application receives a dead connection
+        and fails on its first query. The failure is intermittent, correlates
+        with low traffic rather than high, and is genuinely unpleasant to
+        diagnose after the fact. One line prevents the entire class of
+        problem.</p>
+
+        <h3 class="sub-heading">Session lifecycle</h3>
+
+        <p>The session dependency yields inside a <code>try</code> and closes in
+        a <code>finally</code>, so the connection returns to the pool whether the
+        request succeeded or raised. Leaked connections exhaust the pool, at
+        which point the application hangs rather than errors — a worse failure
+        mode than crashing, because nothing obvious appears in the logs.</p>
+
+        <h3 class="sub-heading">Migrations, not <code>create_all</code></h3>
+
+        <p>The first working version created its table at application startup.
+        That works exactly once: it cannot alter a table that already contains
+        data, which means the first schema change after go-live has no path
+        forward.</p>
+
+        <p>Alembic replaced it with versioned scripts committed alongside the
+        code and an <code>alembic_version</code> table recording what has been
+        applied. The application no longer touches schema at all. Creating tables
+        became a deployment concern rather than an application one, which is
+        where it belongs.</p>
+
+        <p>Autogeneration is treated as a starting point rather than an
+        authority. It detects new tables and columns reliably but misses renames,
+        type changes, and constraint alterations, so every generated migration is
+        read before it is applied.</p>
+
+        <h3 class="sub-heading">Dockerfile layer ordering</h3>
+
+        <p>Dependencies are copied and installed before the application source.
+        Docker invalidates every layer below a changed one, so with the source
+        copied first, editing a single line would reinstall every dependency. On
+        a Raspberry Pi that is the difference between a two-second rebuild and a
+        two-minute one, and the effect is immediately visible in the build
+        output.</p>
+
+        <p>The container also runs as a non-root user, and the
+        <code>.dockerignore</code> keeps the virtualenv, git history and any
+        local <code>.env</code> out of the build context — which matters
+        doubly for a public image, since every layer is inspectable by anyone who
+        pulls it.</p>
+      </section>
+
+      <!-- ============================================================
+           DEBUGGING
+           ============================================================ -->
+      <section class="section" aria-labelledby="incidents-heading">
+        <h2 class="section-heading" id="incidents-heading">Two failures worth recording</h2>
+
+        <h3 class="sub-heading">A container that never started</h3>
+
+        <p>After adding the database layer, the new Azure revision stuck in
+        <em>Activating</em> and never became healthy. Container Apps writes
+        container stdout to Log Analytics, and querying that table filtered to the
+        failing revision returned a full Python traceback ending in:</p>
+
+        <div class="code"><code>ModuleNotFoundError: No module named 'db'</code></div>
+
+        <p>The Dockerfile still carried <code>COPY main.py .</code> from when the
+        application was a single file. Adding <code>db.py</code> worked locally
+        because both files sit in the working directory; the image only ever
+        contained one of them. The fix was a one-word change to
+        <code>COPY . .</code>, relying on the <code>.dockerignore</code> to keep
+        the build context clean.</p>
+
+        <p>What actually changed as a result was the local testing habit. Running
+        <code>uvicorn</code> in the project directory and running the built image
+        are different things, and only one of them is what the platform executes.
+        A <code>docker run</code> of the built image before pushing would have
+        surfaced this in about ten seconds.</p>
+
+        <h3 class="sub-heading">Reading the shape of a failure</h3>
+
+        <p>A later deployment failed differently, and the useful information was
+        in what the platform events <em>didn't</em> contain. Replicas were being
+        scheduled once a minute with no image pull event, no container creation
+        event, and an empty <code>containers</code> array on every replica —
+        meaning the failure was happening before the image was ever run.</p>
+
+        <p>That ruled out the application entirely and pointed at the platform
+        layer. Isolating it by temporarily deploying a known-good public image
+        with no secrets attached confirmed the environment, ingress and
+        scheduling were all fine, which narrowed the problem to the specific
+        image and secret configuration.</p>
+
+        <p class="aside">Once the events did show <em>Created container</em>
+        followed by <em>terminated with exit code 1</em>, the diagnosis changed
+        completely: a container that starts and exits is an application problem
+        with a traceback waiting in the console logs. A container that is never
+        created is a platform problem, and there is nothing to read.</p>
+      </section>
+
+      <!-- ============================================================
+           LIMITATIONS
+           ============================================================ -->
+      <section class="section" aria-labelledby="limits-heading">
+        <h2 class="section-heading" id="limits-heading">Known limitations</h2>
+
+        <p>Stated plainly, because a project write-up that claims more than it
+        delivers is worse than one that is clear about its scope.</p>
+
+        <p><strong>Deployment is not fully automated.</strong> CI builds and
+        publishes the image; updating the Container App to a new tag is manual.
+        Closing that gap needs OIDC federation so the workflow can authenticate
+        to Azure without a stored credential.</p>
+
+        <p><strong>Migrations run by hand</strong> from a developer machine
+        against an IP-allowlisted database. Moving them into CI is blocked by the
+        firewall — a hosted runner is neither the admin IP nor an Azure service.
+        Migration ordering relative to deployment is also a real
+        distributed-systems problem rather than a formality: new code against an
+        old schema breaks, and old code against a new schema breaks differently.
+        Handling it properly means expand-and-contract migrations.</p>
+
+        <p><strong>The health check is shallow.</strong> It runs
+        <code>SELECT 1</code>, so it reports healthy when the connection works but
+        the schema is missing — which is exactly the state after provisioning a
+        new database and forgetting to migrate. A check that touched a real table
+        would have caught it.</p>
+
+        <p><strong>No retry on startup.</strong> A database that is briefly
+        unreachable when the container starts kills the process rather than
+        triggering a backoff.</p>
+
+        <p><strong>No authentication, rate limiting, link expiry, or
+        analytics.</strong> Anyone who can reach the API can create links, and
+        codes are permanent.</p>
+      </section>
+
+      <!-- ============================================================
+           STACK
+           ============================================================ -->
+      <section class="section" aria-labelledby="stack-heading">
+        <h2 class="section-heading" id="stack-heading">Stack</h2>
+
+        <dl class="skills">
+          <div class="skill-group">
+            <dt>Application</dt>
+            <dd>Python 3.12, FastAPI, Pydantic, SQLAlchemy 2.0, Alembic, psycopg 3</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Build</dt>
+            <dd>Docker, Buildx, QEMU, GitHub Actions, GitHub Container Registry</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Runtime</dt>
+            <dd>Azure Container Apps, Azure Database for PostgreSQL Flexible Server, Azure Key Vault, Entra ID managed identity</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Development</dt>
+            <dd>Ubuntu Server on Raspberry Pi 4, VS Code Remote-SSH, Docker Compose</dd>
+          </div>
+        </dl>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><a href="../../">Back to all projects</a> &nbsp;·&nbsp; Last updated [Month Year]</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>
