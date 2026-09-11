@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>This site — [Your Name]</title>
+  <meta name="description" content="How this site is built and deployed: static HTML on Azure Static Web Apps, published by GitHub Actions on every push to main.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+
+    <header class="masthead masthead--project">
+      <p class="backlink"><a href="/">All projects</a></p>
+      <h1 class="project-title">This site</h1>
+      <p class="project-summary">Static HTML and CSS, deployed to Azure Static Web Apps by GitHub
+      Actions on every push to <code>main</code>. No server, no framework, no build step — which
+      turned out to be the one thing the platform didn't expect.</p>
+      <p class="meta">Updated September 2026 · <a href="https://github.com/[username]/[repo]">Source on GitHub</a></p>
+    </header>
+
+    <main id="main" class="prose">
+
+      <!-- ============================================================
+           WHY
+           ============================================================ -->
+      <section class="section" aria-labelledby="why-heading">
+        <h2 class="section-heading" id="why-heading">Why it exists</h2>
+
+        <p>A resume has room for one line per project. That line has to describe what the thing
+        is, which leaves no room for why it's built that way or what went wrong while building
+        it — the parts that actually show whether someone can do the work.</p>
+
+        <p>So this site is an appendix rather than a second resume. The employment history stays
+        on the PDF. Each page here takes one project and covers the architecture, the decisions
+        I'd have to defend in a review, and the failures that only surfaced once something was
+        running.</p>
+
+        <p>The site is also the first project in the list, because the deployment pipeline is a
+        reasonable first piece of cloud work in its own right: source control triggering a build
+        agent, a scoped credential, and a hosted artefact — the same shape as a much larger
+        deployment, small enough to understand end to end.</p>
+      </section>
+
+      <!-- ============================================================
+           DEPLOYMENT PIPELINE — the diagram
+
+           Built as a vertical pipeline rather than an image so it
+           reflows on a phone, stays selectable, and needs no
+           JavaScript. The spine is the same one the timeline uses;
+           a deployment genuinely is a sequence, so the rule is
+           carrying information.
+           ============================================================ -->
+      <section class="section" aria-labelledby="pipeline-heading">
+        <h2 class="section-heading" id="pipeline-heading">How a change reaches the internet</h2>
+
+        <p>Everything below is triggered by one <code>git push</code>. Nothing is deployed by
+        hand, and there's no state anywhere that didn't come from the repository.</p>
+
+        <figure class="figure">
+          <ol class="flow">
+
+            <li class="flow-stage">
+              <p class="flow-where">Local</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Edit and commit</h3>
+                <p class="flow-detail">VS Code over Remote-SSH to a Linux host. Changes staged
+                with <code>git add -p</code> so every hunk gets looked at before it's committed.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">GitHub</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Push to <code>main</code></h3>
+                <p class="flow-detail">The push is the only trigger. A pull request instead of a
+                push produces a preview environment on its own URL, torn down when the PR closes.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Actions</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Workflow runs</h3>
+                <p class="flow-detail">A hosted runner checks out the repo and invokes the
+                <code>Azure/static-web-apps-deploy</code> action. It authenticates with a
+                deployment token held as a repository secret — scoped to this one Static Web App,
+                not to the subscription.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Azure</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Content uploaded</h3>
+                <p class="flow-detail">The action uploads the contents of <code>app_location</code>
+                and reads <code>staticwebapp.config.json</code> for routing, headers and error
+                handling. Nothing is compiled — the files served are the files in the repo.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Edge</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Served over HTTPS</h3>
+                <p class="flow-detail">Static Web Apps distributes the content and manages the
+                certificate. There is no origin server to patch, restart or pay for while idle.</p>
+              </div>
+            </li>
+
+          </ol>
+          <figcaption class="figcaption">One push, five stages, no manual step in between.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============================================================
+           STRUCTURE
+           ============================================================ -->
+      <section class="section" aria-labelledby="structure-heading">
+        <h2 class="section-heading" id="structure-heading">How the repository is laid out</h2>
+
+        <p>One stylesheet, one page per project, one folder per page:</p>
+
+        <pre class="tree"><code>.
+├── index.html                      landing page and project list
+├── styles.css                      the entire stylesheet
+├── 404.html
+├── staticwebapp.config.json        routing, headers, error handling
+├── projects/
+│   ├── this-site/
+│   │   └── index.html              this page
+│   ├── homelab/
+│   │   └── index.html
+│   └── shortener/
+│       └── index.html
+└── .github/
+    └── workflows/
+        └── azure-static-web-apps.yml</code></pre>
+
+        <p><code>index.html</code> is the default document, so <code>projects/homelab/index.html</code>
+        is served at <code>/projects/homelab/</code>. That keeps the URLs clean enough to paste into
+        a cover letter, and gives each project a directory to put diagrams or screenshots in later
+        without a shared assets pile.</p>
+
+        <p>Every asset reference is root-relative — <code>/styles.css</code>, not
+        <code>styles.css</code>. A relative path resolves against the current directory, so from
+        <code>/projects/homelab/</code> it would look for a stylesheet that doesn't exist and the
+        page would render unstyled. This is the kind of thing that works locally and breaks only
+        once deployed.</p>
+      </section>
+
+      <!-- ============================================================
+           DECISIONS
+           ============================================================ -->
+      <section class="section" aria-labelledby="decisions-heading">
+        <h2 class="section-heading" id="decisions-heading">Decisions and tradeoffs</h2>
+
+        <h3 class="sub-heading">No framework</h3>
+        <p>This is text and links. A React or Next build would mean shipping a runtime to render
+        paragraphs, plus a dependency tree to keep patched for a site that changes a few times a
+        year. Hand-written HTML costs nothing to maintain and stays readable in the repo. The
+        tradeoff is real — the navigation and the <code>&lt;head&gt;</code> are duplicated across
+        pages, and at around a dozen pages a small static generator like Eleventy starts to earn
+        its place.</p>
+
+        <h3 class="sub-heading">No contact form</h3>
+        <p>An email address in the HTML gets scraped; a contact form means an API endpoint, a
+        mail-sending credential, and abuse protection to stop it becoming an open relay. Neither
+        is worth it when the resume already carries my contact details and reaches the employer
+        directly. The site links to GitHub and LinkedIn and nothing else, so there's nothing here
+        to harvest and no endpoint to defend.</p>
+
+        <h3 class="sub-heading">A real 404 rather than a fallback</h3>
+        <p>Static Web Apps defaults to rewriting unmatched routes to <code>/index.html</code>,
+        which is correct for a single-page app and wrong here. A stale or mistyped project link
+        would silently return the homepage with a <code>200</code>, so a broken link would look
+        like a working one. The config overrides it to serve a real <code>404.html</code> with a
+        <code>404</code> status.</p>
+
+        <h3 class="sub-heading">Free tier, deliberately</h3>
+        <p>Custom domains and managed certificates are included, and there's no compute to leave
+        running. The limits worth knowing are the storage cap and the lack of a per-app SLA —
+        neither of which matters for a personal site, both of which would for anything real.</p>
+      </section>
+
+      <!-- ============================================================
+           WHAT BROKE
+           ============================================================ -->
+      <section class="section" aria-labelledby="incident-heading">
+        <h2 class="section-heading" id="incident-heading">What broke: a build step for a site with no build</h2>
+
+        <p>The first few deployments failed in the Actions log during the build stage, before
+        anything was uploaded.</p>
+
+        <p>When Azure creates a Static Web App from a GitHub repository, it writes the workflow
+        file for you and the deploy action runs Oryx, a build-detection tool that inspects the
+        repository and infers the right toolchain. For a Node project it finds
+        <code>package.json</code> and runs an install and build. For plain HTML there is nothing
+        to detect, and rather than skipping the stage it failed on it.</p>
+
+        <p>The fix was to tell the action there is no build:</p>
+
+        <pre class="code"><code>- uses: Azure/static-web-apps-deploy@v1
+  with:
+    azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+    action: upload
+    app_location: "/"
+    output_location: ""
+    skip_app_build: true</code></pre>
+
+        <p>The part worth keeping is how it was found. The failure surfaced as a deployment error,
+        which invites you to start changing deployment settings. Reading the job log instead showed
+        the run never reached the upload step — it stopped inside build detection. That moves the
+        question from "why won't it deploy" to "why is it building at all", and the answer is that
+        a convenience default was doing work this repository didn't ask for.</p>
+
+        <p class="aside">A pattern worth naming: scaffolding generated on your behalf encodes
+        assumptions about your project. When it fails, the useful question is usually which
+        assumption is wrong, not which setting to change.</p>
+      </section>
+
+      <!-- ============================================================
+           NEXT
+           ============================================================ -->
+      <section class="section" aria-labelledby="next-heading">
+        <h2 class="section-heading" id="next-heading">Still to do</h2>
+
+        <ul class="entry-points">
+          <li>Custom domain, once nameservers move to a provider with a DNS API.</li>
+          <li>A content security policy and the rest of the security headers, set in
+          <code>staticwebapp.config.json</code>.</li>
+          <li>A link checker in the workflow, so a renamed project folder fails the build instead
+          of quietly producing a dead link.</li>
+        </ul>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><a href="/">All projects</a> · Last updated September 2026.</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>
