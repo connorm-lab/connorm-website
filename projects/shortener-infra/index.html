@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terraform infrastructure — [Your Name]</title>
+  <meta name="description" content="Declarative Azure infrastructure for a containerised API: Container Apps, managed PostgreSQL, Key Vault and RBAC, provisioned with Terraform and destroyed between sessions.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+
+    <header class="masthead masthead--project">
+      <p class="backlink"><a href="../../">&larr; All projects</a></p>
+
+      <h1 class="project-title">Infrastructure as code</h1>
+
+      <p class="project-summary">The Azure environment behind the URL shortener,
+      rebuilt declaratively in Terraform. Nine resources, one command, and an
+      environment that can be destroyed between sessions and recreated
+      identically — which turned a continuously-billing database into something
+      that only exists while it is being used.</p>
+
+      <p class="meta">
+        <a href="https://github.com/connorm-lab/shortener-infra">Source on GitHub</a>
+        &nbsp;·&nbsp;
+        Application in <a href="../shortener/">shortener</a>
+      </p>
+    </header>
+
+    <main id="main" class="prose">
+
+      <!-- ============================================================
+           WHY
+           ============================================================ -->
+      <section class="section" aria-labelledby="why-heading">
+        <h2 class="section-heading" id="why-heading">Why rebuild what already worked</h2>
+
+        <p>The environment already existed. It had been assembled through the
+        Azure portal over several sessions — a Container App here, a Key Vault
+        there, a role assignment added when something failed. It worked, and it
+        had three problems.</p>
+
+        <p>It was not reproducible: nobody, including the person who built it,
+        could recreate it from scratch without retracing every click. It could
+        not be reviewed, because there was nothing to read. And it could not be
+        cheaply destroyed, because rebuilding it was an afternoon's work — which
+        meant the PostgreSQL server ran continuously, billing by the hour, whether
+        or not anyone was using it.</p>
+
+        <p>Rebuilding it in Terraform fixed all three. The environment now
+        describes itself, the description lives in version control alongside the
+        reasoning for each decision, and <code>terraform destroy</code> is a
+        reasonable thing to do at the end of a session.</p>
+
+        <p class="aside">Building it by hand first was not wasted effort. Writing
+        Terraform for infrastructure you already understand is considerably
+        easier than learning both at once — the portal work established what each
+        resource does and why it is there, leaving only the syntax to learn.</p>
+      </section>
+
+      <!-- ============================================================
+           WHAT IT PROVISIONS
+           ============================================================ -->
+      <section class="section" aria-labelledby="resources-heading">
+        <h2 class="section-heading" id="resources-heading">What it provisions</h2>
+
+        <p>A resource group containing a Key Vault, a PostgreSQL Flexible Server
+        with its database and firewall rules, a Container Apps environment and
+        the Container App itself, and the role assignments that connect them.</p>
+
+        <p>The dependency graph is built implicitly. Resources reference each
+        other's attributes rather than hardcoded strings, which is what tells
+        Terraform the ordering:</p>
+
+        <div class="code"><code>resource "azurerm_key_vault" "main" {
+  name                = "kv-${var.project}-${var.environment}-${random_string.kv_suffix.result}"
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  ...
+}</code></div>
+
+        <p>Writing the resource group name as a literal string would work, and
+        would silently discard the ordering guarantee. This is the central idiom
+        of the tool and the one worth internalising first.</p>
+
+        <h3 class="sub-heading">The connection string is composed, not stored</h3>
+
+        <p>The database URL written into Key Vault is assembled in Terraform from
+        the server's own FQDN, the database name, and the credential variables.
+        It is never typed out anywhere. If the server is recreated under a new
+        name, the secret updates automatically and the application picks it up on
+        its next container start.</p>
+
+        <div class="code"><code>value = format(
+  "postgresql+psycopg://%s:%s@%s:5432/%s?sslmode=require",
+  var.postgres_admin_username,
+  var.postgres_admin_password,
+  azurerm_postgresql_flexible_server.main.fqdn,
+  azurerm_postgresql_flexible_server_database.shortener.name,
+)</code></div>
+      </section>
+
+      <!-- ============================================================
+           IDENTITY CHAIN
+           ============================================================ -->
+      <section class="section" aria-labelledby="identity-heading">
+        <h2 class="section-heading" id="identity-heading">The credential path</h2>
+
+        <p>The most interesting thing this configuration builds is not a
+        resource. It is a chain of trust that lets a running container read a
+        database password without any credential existing in the repository, the
+        image, or the platform configuration.</p>
+
+        <figure class="figure">
+          <ol class="flow">
+
+            <li class="flow-stage">
+              <p class="flow-where">Terraform</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Write the secret</h3>
+                <p class="flow-detail">The composed connection string is stored in
+                Key Vault. An explicit <code>depends_on</code> ensures the
+                operator's own Secrets Officer role assignment exists first —
+                Terraform can infer that the secret needs the vault, but not that
+                the caller needs permission to write to it.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Entra ID</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Create an identity</h3>
+                <p class="flow-detail">The Container App is declared with a
+                system-assigned managed identity. Azure creates a service
+                principal bound to that app's lifecycle — created with it,
+                deleted with it, not shared, with no password or key stored
+                anywhere.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Key Vault</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Grant read access</h3>
+                <p class="flow-detail">That identity is assigned the Key Vault
+                Secrets User role, scoped to this vault. Read-only, and distinct
+                from the Secrets Officer role the operator holds. Access is
+                granted through Azure RBAC rather than the legacy vault access
+                policy model.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Container Apps</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Resolve at startup</h3>
+                <p class="flow-detail">The app's <code>DATABASE_URL</code> is a
+                Key Vault reference, not a literal. When a container starts, the
+                platform authenticates with the managed identity, retrieves the
+                current secret version, and injects the value into the process
+                environment.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">PostgreSQL</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Connect over TLS</h3>
+                <p class="flow-detail">The application opens a pooled connection
+                with <code>sslmode=require</code>. Azure refuses unencrypted
+                connections, and omitting the parameter produces a generic error
+                that never mentions TLS.</p>
+              </div>
+            </li>
+
+          </ol>
+
+          <figcaption class="figcaption">The secret reference deliberately omits
+          the version, so rotating the password is a single vault update with no
+          redeployment. Pinning the version would have defeated most of the
+          benefit.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============================================================
+           STRUCTURE
+           ============================================================ -->
+      <section class="section" aria-labelledby="structure-heading">
+        <h2 class="section-heading" id="structure-heading">Repository structure</h2>
+
+        <div class="tree"><code>shortener-infra/
+├── versions.tf              Terraform and provider version constraints
+├── variables.tf             Declares inputs — committed
+├── main.tf                  Resource definitions
+├── outputs.tf               Values consumed by tooling
+├── example.tfvars           Documents required values, stripped
+├── terraform.tfvars         Real values — git-ignored
+├── terraform.tfstate        State — git-ignored, secrets in plain text
+├── .terraform.lock.hcl      Pinned provider versions — committed
+└── scripts/
+    └── bootstrap.sh         Applies database migrations after an apply</code></div>
+
+        <p>Infrastructure lives in its own repository, separate from the
+        application. Different lifecycles, different review requirements, and a
+        change to a Caddy route or a Python handler has no business triggering an
+        infrastructure plan.</p>
+
+        <h3 class="sub-heading">What must never be committed</h3>
+
+        <p>The state file records every attribute of every resource, including
+        the database password, in plain text. Marking a variable
+        <code>sensitive</code> suppresses it from plan output and from
+        <code>terraform output</code> — it does not encrypt it and does not keep
+        it out of state. <code>*.tfvars</code> and <code>*.tfstate</code> are
+        both ignored, and history was searched with <code>git log -S</code> before
+        the first push, which catches values that were added and later
+        removed.</p>
+
+        <p><code>.terraform.lock.hcl</code> is committed despite the similar
+        name. It pins exact provider versions so that a plan run today and a plan
+        run next month produce the same result.</p>
+      </section>
+
+      <!-- ============================================================
+           DECISIONS
+           ============================================================ -->
+      <section class="section" aria-labelledby="decisions-heading">
+        <h2 class="section-heading" id="decisions-heading">Decisions worth explaining</h2>
+
+        <h3 class="sub-heading">Purge protection disabled on the Key Vault</h3>
+
+        <p>Key Vault soft-deletes by default. With purge protection enabled, a
+        destroyed vault continues to occupy its name for the retention period and
+        cannot be force-purged — which means <code>terraform destroy</code>
+        followed by <code>terraform apply</code> fails on a name collision.</p>
+
+        <p>Disabled here because this environment is rebuilt frequently and holds
+        nothing irreplaceable. It is precisely the wrong setting for anything
+        real, which is why the reasoning is a comment in the configuration rather
+        than a silent default.</p>
+
+        <h3 class="sub-heading">A random suffix on globally unique names</h3>
+
+        <p>Key Vault names are unique across all of Azure, so an obvious name is
+        almost certainly taken. A <code>random_string</code> resource generates a
+        suffix that is stored in state and therefore stable across applies — but
+        it changes after a destroy, since the random resource is destroyed too.
+        Worth knowing before anything else starts depending on the name.</p>
+
+        <h3 class="sub-heading">Ignoring availability zone drift</h3>
+
+        <p>Azure sometimes reports a PostgreSQL availability zone differing from
+        what Terraform recorded, producing a plan that proposes destroying and
+        recreating the server. A <code>lifecycle</code> block ignoring that
+        attribute suppresses it. Escape hatches like this are worth knowing and
+        worth using sparingly — they hide genuine drift as readily as noise.</p>
+
+        <h3 class="sub-heading">Terraform stops at the database boundary</h3>
+
+        <p>Terraform provisions the server; it does not manage what is inside it.
+        Schema is applied separately by Alembic, through a small script that reads
+        the vault name from a Terraform output, retrieves the connection string,
+        and runs the migration.</p>
+
+        <p>That boundary is deliberate rather than a gap. Folding schema
+        management into infrastructure applies would gate every migration behind
+        an infrastructure change and make <code>terraform destroy</code> a
+        data-loss event in anything resembling production.</p>
+
+        <p class="aside">Forgetting the migration step produces a memorable
+        symptom: <code>/health</code> returns OK, because it only runs
+        <code>SELECT 1</code>, while every other endpoint returns a 500. The
+        application is connected to a database with no tables in it.</p>
+      </section>
+
+      <!-- ============================================================
+           INCIDENTS
+           ============================================================ -->
+      <section class="section" aria-labelledby="incidents-heading">
+        <h2 class="section-heading" id="incidents-heading">Recovering from a partial apply</h2>
+
+        <p>An apply failed partway through. The Container App resource was
+        rejected by Azure because the image reference had been supplied as a bare
+        tag rather than a fully qualified path, so the platform defaulted to
+        Docker Hub's official-images namespace and reported an authentication
+        failure for an image that does not exist.</p>
+
+        <p>Correcting the variable and re-running produced a different error:</p>
+
+        <div class="code"><code>Error: a resource with the ID "/subscriptions/.../containerApps/ca-shortener-dev"
+already exists - to be managed via Terraform this resource needs to be
+imported into the State</code></div>
+
+        <p>The first apply had in fact <em>created</em> the Container App. It
+        failed afterwards, when the revision could not pull its image. Terraform
+        saw a failed operation and did not record the resource, so state and
+        reality had diverged: Azure held a resource that Terraform believed did
+        not exist.</p>
+
+        <p><code>terraform import</code> binds an existing resource to its
+        Terraform address, after which the next plan proposed only the image
+        correction. The alternative — deleting the orphan and re-applying — is
+        faster but teaches nothing.</p>
+
+        <h3 class="sub-heading">What this is actually about</h3>
+
+        <p>Terraform is not transactional. It makes API calls one at a time, and a
+        failure partway through leaves real resources behind that state does not
+        know about. This is expected behaviour rather than a defect, and it is the
+        reason a failed apply is always followed by a plan rather than by
+        immediately re-running apply.</p>
+
+        <p>It also argued for input validation. A malformed image reference caught
+        at plan time costs nothing; caught at apply time it cost a half-created
+        resource and a state repair. A <code>validation</code> block on the
+        variable now rejects anything without a registry and a tag.</p>
+      </section>
+
+      <!-- ============================================================
+           LIMITATIONS
+           ============================================================ -->
+      <section class="section" aria-labelledby="limits-heading">
+        <h2 class="section-heading" id="limits-heading">Known limitations</h2>
+
+        <p><strong>State is local.</strong> A file on disk, git-ignored, holding
+        the database password in plain text. It is not backed up, not locked
+        against concurrent applies, and lost with the machine. Remote state in
+        Azure Storage — encrypted, versioned, with lease-based locking — is the
+        correct answer and the next thing to change.</p>
+
+        <p><strong>The database firewall is broader than it should be.</strong>
+        The <code>0.0.0.0</code> rule is Azure's special case meaning "allow any
+        Azure service", which permits connections from any tenant rather than
+        just this one. VNet integration with a private endpoint is the proper
+        fix, and it is a networking exercise rather than a one-line change.</p>
+
+        <p><strong>The image tag is a variable, updated by hand.</strong>
+        Automating deployment needs OIDC federation between GitHub Actions and
+        Entra ID — conceptually the same move as the managed identity above, and
+        for the same reason: stop storing credentials and let the platform vouch
+        for identity.</p>
+
+        <p><strong>Migrations cannot currently run in CI</strong>, blocked by the
+        firewall. A hosted runner is neither the allowlisted admin IP nor an Azure
+        service. Solving it properly means solving the networking first, which is
+        a good illustration of how one deferred decision constrains a later
+        one.</p>
+
+        <p><strong>There is one environment.</strong> No dev, staging and
+        production separation. Workspaces or per-environment directories would be
+        the next structural step.</p>
+      </section>
+
+      <!-- ============================================================
+           STACK
+           ============================================================ -->
+      <section class="section" aria-labelledby="stack-heading">
+        <h2 class="section-heading" id="stack-heading">Stack</h2>
+
+        <dl class="skills">
+          <div class="skill-group">
+            <dt>Tooling</dt>
+            <dd>Terraform, azurerm and random providers, Azure CLI</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Compute</dt>
+            <dd>Azure Container Apps, Container Apps environment, KEDA scale to zero</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Data</dt>
+            <dd>Azure Database for PostgreSQL Flexible Server, Alembic migrations</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Identity</dt>
+            <dd>Entra ID, system-assigned managed identity, Azure RBAC, Key Vault</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Observability</dt>
+            <dd>Log Analytics, KQL, Container Apps system and console logs</dd>
+          </div>
+        </dl>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><a href="../../">Back to all projects</a> &nbsp;·&nbsp; Last updated [Month Year]</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>
