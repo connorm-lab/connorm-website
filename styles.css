@@ -86,17 +86,19 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ============================================================
    Masthead
-   The name is the one loud thing on this page. Everything else
-   stays quiet so it keeps working.
+
+   Scaled back from the resume version. The page is now about the
+   projects, so the name introduces them rather than dominating —
+   raise the upper clamp value back to 5.25rem to undo this.
    ============================================================ */
 
 .masthead {
-  margin-bottom: clamp(3rem, 8vw, 5.5rem);
+  margin-bottom: clamp(2.75rem, 7vw, 4.5rem);
 }
 
 .name {
   margin: 0;
-  font-size: clamp(2.75rem, 1.5rem + 6vw, 5.25rem);
+  font-size: clamp(2.5rem, 1.5rem + 4.75vw, 4.25rem);
   font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.035em;
@@ -145,13 +147,92 @@ ul { margin: 0; padding: 0; list-style: none; }
   line-height: 1.55;
 }
 
+/* Background — one short paragraph standing in for the full
+   employment history that lives on the resume. */
+.background {
+  max-width: var(--measure);
+  margin: 0;
+}
+
 
 /* ============================================================
-   Timeline — used by Experience and Education
+   Projects
+
+   The main content of the page, so the entries get room and the
+   titles get real size. Separation is whitespace rather than
+   rules: the hairlines elsewhere each mean something (a section
+   boundary, a timeline spine) and adding six more would dilute
+   them into decoration.
+   ============================================================ */
+
+.projects {
+  display: flex;
+  flex-direction: column;
+}
+
+.project { max-width: var(--measure); }
+
+.project + .project {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.project-name {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+/* Six accent-coloured headings would shout. The title links stay
+   in ink and pick up the accent on hover and focus instead. */
+.project-name a {
+  color: inherit;
+  border-bottom-color: var(--rule);
+}
+
+.project-name a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.project-desc { margin: 0; }
+
+/* What it's built on. Metadata, so it sits back. */
+.project-stack {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* The reason to open the page. Marked with the same tick used in
+   the timeline, so it reads as a pointer rather than a caption. */
+.project-hook {
+  position: relative;
+  margin: 0.9rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.project-hook::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 5px;
+  height: 1px;
+  background: var(--muted);
+}
+
+
+/* ============================================================
+   Timeline — now used by Certifications, and by the project
+   detail pages if you want a build log or an incident sequence.
 
    The date hangs in the left margin on wide screens, against a
-   spine. Work history genuinely is a sequence, so the vertical
-   rule is carrying information rather than decorating.
+   spine. Only use it where the content genuinely is a sequence.
    ============================================================ */
 
 .timeline {
@@ -244,27 +325,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 
 /* ============================================================
-   Projects
-   ============================================================ */
-
-.projects {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-
-.project { max-width: var(--measure); }
-
-.project-name {
-  margin: 0 0 0.3rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-
-.project-desc { margin: 0; }
-
-
-/* ============================================================
    Skills
    ============================================================ */
 
@@ -337,5 +397,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .name { font-size: 2.25rem; }
   .section + .section { margin-top: 2rem; }
   .entry { break-inside: avoid; }
+  .project { break-inside: avoid; }
+  .project + .project { margin-top: 1.5rem; }
   a { border-bottom: none; }
 }

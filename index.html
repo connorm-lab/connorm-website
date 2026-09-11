@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>[Your Name] — [Your Role]</title>
-  <meta name="description" content="[One sentence about who you are and what you do. This shows up in search results and link previews.]">
+  <title>[Your Name] — project write-ups</title>
+  <meta name="description" content="Build notes and write-ups from self-directed infrastructure and cloud projects — architecture, decisions, and what broke along the way.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,83 +19,43 @@
 
     <!-- ============================================================
          HEADER
+         Deliberately short. No email — the resume carries contact
+         details, and this page is read by someone who already has it.
          ============================================================ -->
     <header class="masthead">
       <h1 class="name">[Your Name]</h1>
-      <p class="role">[Your role, e.g. Infrastructure &amp; cloud engineer]</p>
+      <p class="role">[Your role, e.g. Infrastructure &amp; cloud engineer] · [City, Country]</p>
 
       <ul class="contact">
-        <li><a href="mailto:[you@example.com]">[you@example.com]</a></li>
         <li><a href="https://github.com/[username]">github.com/[username]</a></li>
         <li><a href="https://linkedin.com/in/[username]">linkedin.com/in/[username]</a></li>
-        <li>[City, Country]</li>
       </ul>
     </header>
 
     <main id="main">
 
       <!-- ============================================================
-           INTRO — two or three sentences. What you do, what you're
-           moving toward, what you want to be contacted about.
+           INTRO
+           Says what the site is for in the first sentence. Someone
+           landing here from a job application should immediately
+           understand this is the detail, not a second resume.
            ============================================================ -->
       <section class="section intro">
-        <p class="lede">[Two or three sentences. Say what you do now, what
-        you're working toward, and what someone should contact you about.
-        Write it the way you'd say it out loud — no buzzwords.]</p>
+        <p class="lede">These are write-ups of things I've built and run — the architecture,
+        the decisions I'd have to defend in a review, and the problems that only showed up
+        once something was actually running. My resume covers the employment history; this
+        is the part that doesn't fit in a bullet point.</p>
       </section>
 
       <!-- ============================================================
-           EXPERIENCE — most recent first. Duplicate an <article> block
-           for each role. Bullets: what you changed, not what you were
-           responsible for. Numbers where you have them.
-           ============================================================ -->
-      <section class="section" aria-labelledby="experience-heading">
-        <h2 class="section-heading" id="experience-heading">Experience</h2>
+           PROJECTS
+           The whole point of the site. Each entry is a summary that
+           links to its own page. Keep the summary to: what it is,
+           what it's built on, and one specific thing worth reading
+           about. The last line is the hook — it's what makes someone
+           click through rather than skim past.
 
-        <div class="timeline">
-
-          <article class="entry">
-            <p class="entry-date"><time datetime="2024">2024</time> – present</p>
-            <div class="entry-body">
-              <h3 class="entry-role">[Job title]</h3>
-              <p class="entry-org">[Organisation] · [Location or Remote]</p>
-              <ul class="entry-points">
-                <li>[What you built or changed, and what it resulted in.]</li>
-                <li>[Something with a number in it — time saved, cost cut, volume handled.]</li>
-                <li>[A technology or practice you introduced, and why it mattered.]</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="entry">
-            <p class="entry-date"><time datetime="2021">2021</time> – 2024</p>
-            <div class="entry-body">
-              <h3 class="entry-role">[Job title]</h3>
-              <p class="entry-org">[Organisation] · [Location or Remote]</p>
-              <ul class="entry-points">
-                <li>[Achievement.]</li>
-                <li>[Achievement.]</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="entry">
-            <p class="entry-date"><time datetime="2019">2019</time> – 2021</p>
-            <div class="entry-body">
-              <h3 class="entry-role">[Job title]</h3>
-              <p class="entry-org">[Organisation] · [Location or Remote]</p>
-              <ul class="entry-points">
-                <li>[Achievement.]</li>
-              </ul>
-            </div>
-          </article>
-
-        </div>
-      </section>
-
-      <!-- ============================================================
-           PROJECTS — self-directed work. Link each one to a repo or a
-           live URL where you can.
+           Replace [slug] with the page path, e.g. /projects/homelab/
            ============================================================ -->
       <section class="section" aria-labelledby="projects-heading">
         <h2 class="section-heading" id="projects-heading">Projects</h2>
@@ -104,64 +64,135 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="https://github.com/[username]/[repo]">[Project name]</a>
+              <a href="/projects/homelab/">Self-hosted service stack</a>
             </h3>
-            <p class="project-desc">[What it does and why you built it. One or two
-            sentences. Then what it's made of — the interesting technical decision,
-            not an exhaustive stack list.]</p>
+            <p class="project-desc">A small set of services running on a single-board Linux
+            host for family use — reverse proxy, internal DNS with ad filtering, a wiki, a
+            LAN-only mail server, and file sharing. Built to be rebuildable from configuration
+            rather than from memory.</p>
+            <p class="project-stack">Docker Compose · Caddy · Pi-hole · Unbound · BookStack · MariaDB</p>
+            <p class="project-hook">Includes the restore rehearsal that failed, and why the
+            database port had to stay unchanged even after remapping the published ports.</p>
           </article>
 
           <article class="project">
             <h3 class="project-name">
-              <a href="https://github.com/[username]/[repo]">[Project name]</a>
+              <a href="/projects/shortener/">URL shortener on Azure Container Apps</a>
             </h3>
-            <p class="project-desc">[Description.]</p>
+            <p class="project-desc">A small FastAPI service taken the whole way from local
+            container to running in Azure — multi-architecture image builds, a managed
+            Postgres backend, and database credentials pulled from Key Vault at runtime
+            using a managed identity rather than stored anywhere in the image or the repo.</p>
+            <p class="project-stack">FastAPI · SQLAlchemy · Alembic · GitHub Actions · GHCR · Azure Container Apps · Key Vault</p>
+            <p class="project-hook">Covers isolating a container that exited on startup, and
+            how role assignment latency turned out to be the cause rather than the image.</p>
           </article>
 
           <article class="project">
-            <h3 class="project-name">[Project name]</h3>
-            <p class="project-desc">[Description. Not every project needs a link —
-            drop the anchor tag if there's nothing public to point at.]</p>
+            <h3 class="project-name">
+              <a href="/projects/terraform/">Infrastructure as code for the above</a>
+            </h3>
+            <p class="project-desc">Rebuilding the shortener's Azure footprint in Terraform so
+            the environment can be torn down and recreated rather than clicked together once
+            and never touched again. Covers provider configuration, resource naming, and
+            recovering state after a partial apply.</p>
+            <p class="project-stack">Terraform · azurerm provider</p>
+            <p class="project-hook">What to do when an apply fails halfway and the state file
+            no longer matches what's actually deployed.</p>
+          </article>
+
+          <article class="project">
+            <h3 class="project-name">
+              <a href="/projects/remote-access/">Remote access without port forwarding</a>
+            </h3>
+            <p class="project-desc">Reaching internal services from outside the house without
+            exposing anything to the public internet — mesh VPN with subnet routing and split
+            DNS, so internal hostnames resolve correctly from a laptop on someone else's
+            network.</p>
+            <p class="project-stack">Tailscale · split DNS · Linux networking</p>
+            <p class="project-hook">Why subnet routes are opt-in on Linux and silently ignored
+            everywhere else, and how a throughput problem was traced to offload settings.</p>
+          </article>
+
+          <article class="project">
+            <h3 class="project-name">
+              <a href="/projects/identity/">Identity and mail for a custom domain</a>
+            </h3>
+            <p class="project-desc">Standing up a Microsoft 365 tenant on a domain I own —
+            custom domain verification, shared mailboxes, hardware security key enrolment,
+            and working out which controls are actually available on the licence I'm on
+            rather than the ones every guide assumes.</p>
+            <p class="project-stack">Entra ID · Exchange Online · DKIM · DMARC · FIDO2</p>
+            <p class="project-hook">Staged DMARC rollout from monitoring through to enforcement
+            without silently dropping legitimate mail.</p>
+          </article>
+
+          <article class="project">
+            <h3 class="project-name">
+              <a href="/projects/this-site/">This site</a>
+            </h3>
+            <p class="project-desc">Static site deployed from a Git repository on every push,
+            with no server to maintain. Small enough to be worth documenting precisely because
+            the deployment pipeline is the interesting part, not the HTML.</p>
+            <p class="project-stack">Azure Static Web Apps · GitHub Actions</p>
+            <p class="project-hook">Getting the build step to stop fighting a site that doesn't
+            need building.</p>
           </article>
 
         </div>
       </section>
 
       <!-- ============================================================
-           SKILLS — group by what the thing is for, not by "languages /
-           frameworks / tools". Delete groups you don't need.
+           BACKGROUND
+           Condensed hard. The resume already has dates, titles and
+           bullets — repeating them here just gives a reader two
+           versions to reconcile. Three lines, no detail.
+           ============================================================ -->
+      <section class="section" aria-labelledby="background-heading">
+        <h2 class="section-heading" id="background-heading">Background</h2>
+
+        <p class="background">[One or two sentences: what you do now, and the through-line
+        across your previous roles. Full history is on the resume and on LinkedIn — don't
+        repeat it here.]</p>
+      </section>
+
+      <!-- ============================================================
+           SKILLS
+           Kept because it's genuinely useful for skim-reading and
+           keyword matching. Grouped by purpose, not by category type.
            ============================================================ -->
       <section class="section" aria-labelledby="skills-heading">
-        <h2 class="section-heading" id="skills-heading">Skills</h2>
+        <h2 class="section-heading" id="skills-heading">Working with</h2>
 
         <dl class="skills">
           <div class="skill-group">
             <dt>Cloud</dt>
-            <dd>[Azure, AWS, …]</dd>
+            <dd>[Azure — Container Apps, Static Web Apps, Key Vault, managed identity, PostgreSQL Flexible Server]</dd>
           </div>
           <div class="skill-group">
             <dt>Infrastructure</dt>
-            <dd>[Docker, Terraform, Linux, …]</dd>
+            <dd>[Docker, Docker Compose, Terraform, Linux, GitHub Actions]</dd>
           </div>
           <div class="skill-group">
             <dt>Languages</dt>
-            <dd>[Python, Bash, …]</dd>
+            <dd>[Python, Bash, SQL]</dd>
           </div>
           <div class="skill-group">
             <dt>Networking</dt>
-            <dd>[DNS, TLS, VPN, …]</dd>
+            <dd>[DNS, TLS, reverse proxies, VPN, SMTP]</dd>
           </div>
         </dl>
       </section>
 
       <!-- ============================================================
-           EDUCATION & CERTIFICATIONS
+           CERTIFICATIONS
+           Delete this whole section if you don't have any yet. An
+           empty or aspirational section reads worse than no section.
            ============================================================ -->
-      <section class="section" aria-labelledby="education-heading">
-        <h2 class="section-heading" id="education-heading">Education and certifications</h2>
+      <section class="section" aria-labelledby="certifications-heading">
+        <h2 class="section-heading" id="certifications-heading">Certifications</h2>
 
         <div class="timeline">
-
           <article class="entry">
             <p class="entry-date"><time datetime="2026">2026</time></p>
             <div class="entry-body">
@@ -169,15 +200,6 @@
               <p class="entry-org">[Issuing body]</p>
             </div>
           </article>
-
-          <article class="entry">
-            <p class="entry-date"><time datetime="2018">2018</time></p>
-            <div class="entry-body">
-              <h3 class="entry-role">[Qualification]</h3>
-              <p class="entry-org">[Institution]</p>
-            </div>
-          </article>
-
         </div>
       </section>
 
