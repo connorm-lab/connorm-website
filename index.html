@@ -64,11 +64,11 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/this-site/">This site</a>
+              <a href="/projects/this-site/">This site - Azure Static Web Apps</a>
             </h3>
-            <p class="project-desc">Static site deployed from a Git repository on every push,
-            with no server to maintain. Small enough to be worth documenting precisely because
-            the deployment pipeline is the interesting part, not the HTML.</p>
+            <p class="project-desc">This is a static site hosted in Azure as a Static Web App.  It is deployed and updated from a Git repository
+            on every push, with no web server to maintain.  I have included the documentation here
+            because the deployment process is the interesting part, not the HTML.</p>
             <p class="project-stack">Azure Static Web Apps · GitHub Actions</p>
             <p class="project-hook">Getting the build step to stop fighting a site that doesn't
             need building.</p>
@@ -76,25 +76,26 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/shortener/">URL shortener on Azure Container Apps</a>
+              <a href="/projects/shortener/">URL shortener - Azure Container Apps</a>
             </h3>
-            <p class="project-desc">A small FastAPI service taken the whole way from local
-            container to running in Azure — multi-architecture image builds, a managed
-            Postgres backend, and database credentials pulled from Key Vault at runtime
-            using a managed identity rather than stored anywhere in the image or the repo.</p>
-            <p class="project-stack">FastAPI · SQLAlchemy · Alembic · GitHub Actions · GHCR · Azure Container Apps · Key Vault</p>
+            <p class="project-desc">A small Python application that uses the FastAPI service that was originally
+            built in a local Docker container and ported into Azure.  It has multi-architecture
+            image builds, a managed Postgres backend, and database credentials pulled from an 
+            Azure Key Vault at runtime using a managed identity rather than stored anywhere in the
+            image or the repo.</p>
+            <p class="project-stack">FastAPI · SQLAlchemy · Alembic · GitHub Actions · GHCR · Azure Container Apps · Azure Key Vault · Docker</p>
             <p class="project-hook">Covers isolating a container that exited on startup, and
             how role assignment latency turned out to be the cause rather than the image.</p>
           </article>
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/shortener-infra/">Infrastructure as code for the above</a>
+              <a href="/projects/shortener-infra/">Infrastructure as code for the above project</a>
             </h3>
-            <p class="project-desc">Rebuilding the shortener's Azure footprint in Terraform so
-            the environment can be torn down and recreated rather than clicked together once
-            and never touched again. Covers provider configuration, resource naming, and
-            recovering state after a partial apply.</p>
+            <p class="project-desc"> This project is a rebuilding of the shortener's
+            Azure footprint in Terraform so the environment can be torn down and recreated rather than
+            clicked together once and never touched again.  It covers provider configuratiion, resource naming,
+            and recovering the infrastructure state after a partial/failed apply. </p>
             <p class="project-stack">Terraform · azurerm provider</p>
             <p class="project-hook">What to do when an apply fails halfway and the state file
             no longer matches what's actually deployed.</p>
@@ -102,12 +103,12 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/homelab/">Self-hosted service stack</a>
+              <a href="/projects/homelab/">Homelab - Self-hosted service stack</a>
             </h3>
-            <p class="project-desc">A small set of services running on a Raspberry PI Linux
-            host for family use — reverse proxy, internal DNS with ad filtering, a wiki, a
-            LAN-only mail server, and file sharing. Built to be rebuildable from configuration
-            rather than from memory.</p>
+            <p class="project-desc">A small set of services running on a Raspberry Pi for family use.
+            It includes a reverse proxy, internal DNS server with ad filtering, a wiki, a LAN-only mail server,
+            and file sharing.  All running in Docker containers so they are rebuildable from configuration
+            rather than memory.  Also includes a backup script running nightly as a CRON job to an external USB.</p>
             <p class="project-stack">Docker Compose · Caddy · Pi-hole · Unbound · BookStack · MariaDB</p>
             <p class="project-hook">Includes the restore rehearsal that failed, and why the
             database port had to stay unchanged even after remapping the published ports.</p>
@@ -115,12 +116,12 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/remote-access/">Remote access without port forwarding</a>
+              <a href="/projects/remote-access/">VPN - Remote homelab access without port forwarding</a>
             </h3>
-            <p class="project-desc">Reaching internal services from outside the house without
-            exposing anything to the public internet — mesh VPN with subnet routing and split
-            DNS, so internal hostnames resolve correctly from a laptop on someone else's
-            network.</p>
+            <p class="project-desc">This project was to setup a VPN service running on my Raspberry Pi so my
+            internal services could be reached from outside the house without exposing anything to
+            the public internet.  Using a mesh VPN with subnet routing and split DNS, so internal hostnames
+            resolve correctly from a laptop on someone elses network.</p>
             <p class="project-stack">Tailscale · split DNS · Linux networking</p>
             <p class="project-hook">Why subnet routes are opt-in on Linux and silently ignored
             everywhere else, and how a throughput problem was traced to offload settings.</p>
@@ -130,10 +131,11 @@
             <h3 class="project-name">
               <a href="/projects/identity/">Identity and mail for a custom domain</a>
             </h3>
-            <p class="project-desc">Standing up a Microsoft 365 tenant on a domain I own —
-            custom domain verification, shared mailboxes, hardware security key enrolment,
-            and working out which controls are actually available on the licence I'm on
-            rather than the ones every guide assumes.</p>
+            <p class="project-desc">This was a project of mine to setup
+            my own Microsoft 365 tenant with my existing Azure/Entra ID subscription, with the
+            intention to set it up for use with my family internally for collaboration.  The process
+            included custom domain verification, shared mailboxes, and hardware security key enrolment
+            for my global admin accounts.</p>
             <p class="project-stack">Entra ID · Exchange Online · DKIM · DMARC · FIDO2</p>
             <p class="project-hook">Staged DMARC rollout from monitoring through to enforcement
             without silently dropping legitimate mail.</p>
