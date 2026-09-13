@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>This site — [Your Name]</title>
+  <title>This site — Connor Mulholland</title>
   <meta name="description" content="How this site is built and deployed: static HTML on Azure Static Web Apps, published by GitHub Actions on every push to main.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,11 +19,10 @@
 
     <header class="masthead masthead--project">
       <p class="backlink"><a href="/">All projects</a></p>
-      <h1 class="project-title">This site</h1>
+      <h1 class="project-title">This site - Azure Static Web App</h1>
       <p class="project-summary">Static HTML and CSS, deployed to Azure Static Web Apps by GitHub
-      Actions on every push to <code>main</code>. No server, no framework, no build step — which
-      turned out to be the one thing the platform didn't expect.</p>
-      <p class="meta">Updated September 2026 · <a href="https://github.com/[username]/[repo]">Source on GitHub</a></p>
+      Actions on every push to <code>main</code>. No server, no framework, no build step.</p>
+      <p class="meta">Updated September 2026 · <a href="https://github.com/connorm-lab/connorm-website">Source on GitHub</a></p>
     </header>
 
     <main id="main" class="prose">
@@ -34,19 +33,17 @@
       <section class="section" aria-labelledby="why-heading">
         <h2 class="section-heading" id="why-heading">Why it exists</h2>
 
-        <p>A resume has room for one line per project. That line has to describe what the thing
-        is, which leaves no room for why it's built that way or what went wrong while building
-        it — the parts that actually show whether someone can do the work.</p>
+        <p>The purpose of this site is to act as an appendix to my resume.  A resume has room for about
+        one line per project, and in that line it is difficult to describe even what the thing is, let alone
+        why it was built that way or what went wrong while building it.  These are the parts that show whether
+        someone can do the work.</p> 
 
-        <p>So this site is an appendix rather than a second resume. The employment history stays
-        on the PDF. Each page here takes one project and covers the architecture, the decisions
-        I'd have to defend in a review, and the failures that only surfaced once something was
-        running.</p>
-
-        <p>The site is also the first project in the list, because the deployment pipeline is a
-        reasonable first piece of cloud work in its own right: source control triggering a build
-        agent, a scoped credential, and a hosted artefact — the same shape as a much larger
-        deployment, small enough to understand end to end.</p>
+        <p>My employment history stays on the resume, while each page here takes one project and covers the architecture,
+        the decisions I made if asked why, and the failures that surfaced during the design and deployment process.</p>   
+                
+        <p>This site is also the first project on the list, because the deployment pipeline is a reasonable first piece
+        of cloud work in its own right: source control triggers a build agent, a scoped deployment token, then pushes to the hosted
+        artefact.  A similar shape to how larger deployments are done, but small enough to understand end to end.</p>                   
       </section>
 
       <!-- ============================================================
@@ -72,7 +69,7 @@
               <div class="flow-body">
                 <h3 class="flow-title">Edit and commit</h3>
                 <p class="flow-detail">VS Code over Remote-SSH to a Linux host. Changes staged
-                with <code>git add -p</code> so every hunk gets looked at before it's committed.</p>
+                with <code>git add -p</code> so every change gets looked at before it's committed.</p>
               </div>
             </li>
 
@@ -91,7 +88,7 @@
                 <h3 class="flow-title">Workflow runs</h3>
                 <p class="flow-detail">A hosted runner checks out the repo and invokes the
                 <code>Azure/static-web-apps-deploy</code> action. It authenticates with a
-                deployment token held as a repository secret — scoped to this one Static Web App,
+                deployment token held as a repository secret, scoped to this one Static Web App,
                 not to the subscription.</p>
               </div>
             </li>
@@ -102,7 +99,7 @@
                 <h3 class="flow-title">Content uploaded</h3>
                 <p class="flow-detail">The action uploads the contents of <code>app_location</code>
                 and reads <code>staticwebapp.config.json</code> for routing, headers and error
-                handling. Nothing is compiled — the files served are the files in the repo.</p>
+                handling. Nothing is compiled, the files served are the files in the repo.</p>
               </div>
             </li>
 
