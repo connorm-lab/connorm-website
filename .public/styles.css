@@ -402,13 +402,9 @@ ul { margin: 0; padding: 0; list-style: none; }
   a { border-bottom: none; }
 }
 
+
 /* ============================================================
    PROJECT DETAIL PAGES
-   Append this block to the end of styles.css.
-
-   Nothing here overrides the existing rules — it only adds the
-   classes the detail pages use. The one new token is a monospace
-   stack for code and file trees.
    ============================================================ */
 
 :root {
@@ -623,6 +619,42 @@ code {
   }
 
   .figcaption { padding-left: 8rem; }
+}
+
+
+/* ============================================================
+   404 / Error pages
+   ============================================================ */
+
+.error-code {
+  margin: 0 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: var(--measure);
+}
+
+.nav-list li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.nav-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 5px;
+  height: 1px;
+  background: var(--muted);
 }
 
 
