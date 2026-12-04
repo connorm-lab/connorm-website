@@ -27,6 +27,8 @@ the content ever justifies it.
 │   └── projects/
 │       ├── this-site/
 │       │   └── index.html          Project write-up
+│       ├── rihla-fragrances/
+│       │   └── index.html          Project write-up
 │       ├── shortener/
 │       │   └── index.html          Project write-up
 │       └── shortener-infra/

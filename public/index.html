@@ -55,6 +55,16 @@
 
           <article class="project">
             <h3 class="project-name">
+              <a href="/projects/rihla-fragrances/">Rihla Fragrances — static site with a serverless AWS backend</a>
+            </h3>
+            <p class="project-desc">The website for my small Adelaide perfume business, moved off Shopify. Static pages on a Cloudflare Worker,
+            with an AWS Lambda that checks, stores and forwards enquiries.</p>
+            <p class="project-stack">Cloudflare Workers · Turnstile · AWS Lambda · DynamoDB · SNS · SES · CloudWatch</p>
+            <p class="project-hook">Why every enquiry is saved before any email is attempted.</p>
+          </article>
+
+          <article class="project">
+            <h3 class="project-name">
               <a href="/projects/shortener/">URL shortener — Azure Container App</a>
             </h3>
             <p class="project-desc">A small FastAPI service, first built in a local Docker container, then moved to Azure.  It has multi-architecture
@@ -62,8 +72,8 @@
             Azure Key Vault at runtime using a managed identity rather than stored anywhere in the
             image or the repo.</p>
             <p class="project-stack">FastAPI · SQLAlchemy · Alembic · GitHub Actions · GHCR · Azure Container Apps · Azure Key Vault · Docker</p>
-            <p class="project-hook">Covers isolating a container that exited on startup, and
-            how role assignment latency turned out to be the cause rather than the image.</p>
+            <p class="project-hook">Covers a new revision that never became healthy, traced through the container logs
+            to a file missing from the image.</p>
           </article>
 
           <article class="project">
@@ -138,6 +148,10 @@
           <div class="skill-group">
             <dt>Cloud</dt>
             <dd>Azure — Container Apps, Static Web Apps, Key Vault, managed identity, PostgreSQL Flexible Server · Microsoft 365 · Entra ID · Cloudflare</dd>
+          </div>
+          <div class="skill-group">
+            <dt>AWS</dt>
+            <dd>Lambda, DynamoDB, SNS, SES, CloudWatch</dd>
           </div>
           <div class="skill-group">
             <dt>Infrastructure</dt>

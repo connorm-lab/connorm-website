@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rihla Fragrances — static site with a serverless AWS backend — Connor Mulholland</title>
+  <meta name="description" content="How the Rihla Fragrances website is built: static pages on a Cloudflare Worker, with an AWS Lambda behind the enquiry form.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+
+    <header class="masthead masthead--project">
+      <p class="backlink"><a href="/">← All projects</a></p>
+      <h1 class="project-title">Rihla Fragrances — static site with a serverless AWS backend</h1>
+      <p class="project-summary">The website for Rihla Fragrances, my small Adelaide business offering Arabic
+      and Middle Eastern perfumes. Static pages on a Cloudflare Worker, with one AWS Lambda behind the
+      enquiry form.</p>
+      <p class="meta">Updated December 2026 · <a href="https://rihlafragrances.com.au">Visit the live site</a></p>
+    </header>
+
+    <main id="main" class="prose">
+
+      <section class="section" aria-labelledby="overview-heading">
+        <h2 class="section-heading" id="overview-heading">What it does</h2>
+
+        <p>The site presents the business and takes enquiries. The pages are plain HTML, CSS and JavaScript
+        with no build step. The only server-side work is handling the enquiry form: checking that a submission
+        is genuine, saving it, telling the business and, optionally, confirming receipt to the customer.</p>
+
+        <p>The domain is registered with VentraIP and its DNS is managed at Cloudflare. The backend runs in
+        AWS in Sydney (<code>ap-southeast-2</code>). Old Shopify URLs are redirected to the homepage.</p>
+      </section>
+
+      <section class="section" aria-labelledby="flow-heading">
+        <h2 class="section-heading" id="flow-heading">What happens to an enquiry</h2>
+
+        <figure class="figure">
+          <ol class="flow">
+
+            <li class="flow-stage">
+              <p class="flow-where">Browser</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Submit the form</h3>
+                <p class="flow-detail">The page posts JSON to a Lambda Function URL.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Lambda</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Reject bad requests</h3>
+                <p class="flow-detail">A payload size limit, field validation and a hidden honeypot field run first, followed by Cloudflare Turnstile verification.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">SES</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Assess the address</h3>
+                <p class="flow-detail">If confirmations are on, SES Email Validation rates how deliverable the address looks. The rating never blocks the enquiry.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">DynamoDB</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Save the enquiry</h3>
+                <p class="flow-detail">The enquiry is stored, along with the result of the address check.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">SNS</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Notify the business</h3>
+                <p class="flow-detail">The enquiry is emailed to the business inbox.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">SES</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Confirm to the customer</h3>
+                <p class="flow-detail">A confirmation is sent only if confirmations are on and the address rated high or medium.</p>
+              </div>
+            </li>
+
+          </ol>
+          <figcaption class="figcaption">The enquiry is saved before any email is attempted.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" aria-labelledby="decisions-heading">
+        <h2 class="section-heading" id="decisions-heading">Decisions worth explaining</h2>
+
+        <h3 class="sub-heading">Moving off Shopify</h3>
+        <p>The business site was previously on Shopify, which was too expensive and more than the business
+        needed. A static site with a small backend covers what it does need, and at current volume the AWS
+        side costs cents per month.</p>
+
+        <h3 class="sub-heading">Save first, email second</h3>
+        <p>An enquiry should never be lost to an email problem. If the notification or confirmation fails after the save, the failure is logged and the customer still sees success.</p>
+
+        <h3 class="sub-heading">A fixed confirmation template</h3>
+        <p>The only thing the customer typed that the confirmation repeats is a sanitised first name, never the message. This stops the form being used to send a stranger's text or links from the business's domain.</p>
+
+        <h3 class="sub-heading">Cheap checks before paid ones</h3>
+        <p>SES Email Validation is charged per address, so it runs only after Turnstile has passed and only when confirmations are enabled.</p>
+
+        <h3 class="sub-heading">A subdomain for automated mail</h3>
+        <p>Confirmations are sent from a subdomain with DKIM and a custom MAIL FROM, which keeps any reputation problem away from the domain used for business email. Bounces and complaints are reported and added to a suppression list.</p>
+
+        <h3 class="sub-heading">A public endpoint, protected in the function</h3>
+        <p>The Function URL is visible in the page source, so hiding it is not a control. Protection comes from Turnstile, validation, size limits and the honeypot.</p>
+      </section>
+
+      <section class="section" aria-labelledby="environments-heading">
+        <h2 class="section-heading" id="environments-heading">Test and production</h2>
+
+        <p><code>main</code> is production. Changes go to a short-lived <code>staging</code> branch, which
+        Cloudflare builds as a preview, and reach <code>main</code> through a pull request.</p>
+
+        <p>The page chooses its settings by hostname. The live domain uses the production function and a real
+        Turnstile key; previews and local copies use a separate test function and Cloudflare's test key.
+        Nothing has to be swapped at merge time.</p>
+
+        <p>The Lambda is deployed separately. The copy in the repository is the source of truth, and it is
+        pasted into the console by hand: test first, then production.</p>
+      </section>
+
+      <section class="section" aria-labelledby="monitoring-heading">
+        <h2 class="section-heading" id="monitoring-heading">Monitoring and cost</h2>
+
+        <p>CloudWatch alarms cover function errors, server errors returned to visitors, unusual invocation
+        volume and throttling. Notification failures are caught by the function, so they do not count as
+        Lambda errors. A log metric filter and its own alarm cover that gap.</p>
+
+        <p>At current volume the AWS side costs cents per month, and budget alerts are set on the account.</p>
+      </section>
+
+      <section class="section" aria-labelledby="limits-heading">
+        <h2 class="section-heading" id="limits-heading">Known limitations and next steps</h2>
+
+        <p><strong>The backend is not yet infrastructure as code.</strong> Rebuilding it in Terraform, with
+        a least-privilege execution role, is on the backlog.</p>
+
+        <p><strong>Lambda deployment is manual,</strong> so the console and the repository can drift if the
+        code is edited in the wrong place.</p>
+
+        <p><strong>Still planned:</strong> backups for the enquiries table, a catalogue and stock API, and a
+        private page for managing enquiries.</p>
+      </section>
+
+      <section class="section" aria-labelledby="stack-heading">
+        <h2 class="section-heading" id="stack-heading">Stack</h2>
+
+        <dl class="skills">
+          <div class="skill-group">
+            <dt>Site</dt>
+            <dd>HTML, CSS, JavaScript</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Edge</dt>
+            <dd>Cloudflare Workers static assets, Cloudflare DNS, Turnstile</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Backend</dt>
+            <dd>Python 3.14, AWS Lambda Function URL, DynamoDB, SNS, SES</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Operations</dt>
+            <dd>CloudWatch, AWS budget alerts, GitHub</dd>
+          </div>
+        </dl>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><a href="/">All projects</a> · Last updated December 2026.</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>
