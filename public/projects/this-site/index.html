@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>This site — Connor Mulholland</title>
-  <meta name="description" content="How this site is built and deployed: static HTML on Azure Static Web Apps, published by GitHub Actions on every push to main.">
+  <meta name="description" content="How this site is built and deployed: static HTML on Cloudflare Workers static assets, published through Cloudflare's Git integration.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,10 +19,10 @@
 
     <header class="masthead masthead--project">
       <p class="backlink"><a href="/">All projects</a></p>
-      <h1 class="project-title">This site - Azure Static Web App</h1>
-      <p class="project-summary">Static HTML and CSS, deployed to Azure Static Web Apps by GitHub
-      Actions on every push to <code>main</code>. No server, no framework, no build step.</p>
-      <p class="meta">Updated September 2026 · <a href="https://github.com/connorm-lab/connorm-website">Source on GitHub</a></p>
+      <h1 class="project-title">This site - Cloudflare Workers static assets</h1>
+      <p class="project-summary">Static HTML and CSS, served by Cloudflare Workers and deployed through
+      Cloudflare's Git integration on every push to <code>main</code>. No server, no framework, no build step.</p>
+      <p class="meta">Updated December 2026 · <a href="https://github.com/connorm-lab/connorm-website">Source on GitHub</a></p>
     </header>
 
     <main id="main" class="prose">
@@ -42,8 +42,12 @@
         the decisions I made if asked why, and the failures that surfaced during the design and deployment process.</p>   
                 
         <p>This site is also the first project on the list, because the deployment pipeline is a reasonable first piece
-        of cloud work in its own right: source control triggers a build agent, a scoped deployment token, then pushes to the hosted
-        artefact.  A similar shape to how larger deployments are done, but small enough to understand end to end.</p>                   
+        of cloud work in its own right: source control triggers the hosting platform, which publishes what is in the
+        repository.  A similar shape to how larger deployments are done, but small enough to understand end to end.</p>
+
+        <p>It started on Azure Static Web Apps, deployed by GitHub Actions.  I began using Cloudflare for DNS on
+        some other domains, then tried a static Worker for a separate site and liked the easy workflow and
+        integration, so I moved this site across as well.</p>
       </section>
 
       <!-- ============================================================
@@ -58,8 +62,7 @@
       <section class="section" aria-labelledby="pipeline-heading">
         <h2 class="section-heading" id="pipeline-heading">How a change reaches the internet</h2>
 
-        <p>Everything below is triggered by one <code>git push</code>. Nothing is deployed by
-        hand, and there's no state anywhere that didn't come from the repository.</p>
+        <p>Deployment starts with a <code>git push</code>. Nothing is uploaded by hand.</p>
 
         <figure class="figure">
           <ol class="flow">
@@ -68,38 +71,31 @@
               <p class="flow-where">Local</p>
               <div class="flow-body">
                 <h3 class="flow-title">Edit and commit</h3>
-                <p class="flow-detail">VS Code over Remote-SSH to a Linux host. Changes staged
-                with <code>git add -p</code> so every change gets looked at before it's committed.</p>
+                <p class="flow-detail">Changes are checked locally with <code>npx wrangler dev</code> and committed.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Staging</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Preview the change</h3>
+                <p class="flow-detail">A push to a branch, usually <code>staging</code>, creates a preview deployment so the change can be checked on the real hosting.</p>
               </div>
             </li>
 
             <li class="flow-stage">
               <p class="flow-where">GitHub</p>
               <div class="flow-body">
-                <h3 class="flow-title">Push to <code>main</code></h3>
-                <p class="flow-detail">The push is the only trigger. A pull request instead of a
-                push produces a preview environment on its own URL, torn down when the PR closes.</p>
+                <h3 class="flow-title">Merge into <code>main</code></h3>
+                <p class="flow-detail">Once the preview looks right, the branch is merged into <code>main</code> and then deleted.</p>
               </div>
             </li>
 
             <li class="flow-stage">
-              <p class="flow-where">Actions</p>
+              <p class="flow-where">Cloudflare</p>
               <div class="flow-body">
-                <h3 class="flow-title">Workflow runs</h3>
-                <p class="flow-detail">A hosted runner checks out the repo and invokes the
-                <code>Azure/static-web-apps-deploy</code> action. It authenticates with a
-                deployment token held as a repository secret, scoped to this one Static Web App,
-                not to the subscription.</p>
-              </div>
-            </li>
-
-            <li class="flow-stage">
-              <p class="flow-where">Azure</p>
-              <div class="flow-body">
-                <h3 class="flow-title">Content uploaded</h3>
-                <p class="flow-detail">The action uploads the contents of <code>app_location</code>
-                and reads <code>staticwebapp.config.json</code> for routing, headers and error
-                handling. Nothing is compiled, the files served are the files in the repo.</p>
+                <h3 class="flow-title">Deploy</h3>
+                <p class="flow-detail">The Git integration picks up the push and deploys the contents of <code>public/</code>, as set in <code>wrangler.jsonc</code>. There is no workflow file or deployment secret in the repository.</p>
               </div>
             </li>
 
@@ -107,13 +103,12 @@
               <p class="flow-where">Edge</p>
               <div class="flow-body">
                 <h3 class="flow-title">Served over HTTPS</h3>
-                <p class="flow-detail">Static Web Apps distributes the content and manages the
-                certificate. There is no origin server to patch, restart or pay for while idle.</p>
+                <p class="flow-detail">Cloudflare serves the files at <code>connormulholland.com</code> and manages the certificate. There is no origin server to patch or restart.</p>
               </div>
             </li>
 
           </ol>
-          <figcaption class="figcaption">One push, five stages, no manual step in between.</figcaption>
+          <figcaption class="figcaption">Preview on a branch, then merge to publish.</figcaption>
         </figure>
       </section>
 
@@ -123,32 +118,30 @@
       <section class="section" aria-labelledby="structure-heading">
         <h2 class="section-heading" id="structure-heading">How the repository is laid out</h2>
 
-        <p>One stylesheet, one page per project, one folder per page:</p>
+        <p>One stylesheet, one page per project, one folder per page. Only <code>public/</code> is served:</p>
 
         <pre class="tree"><code>.
-├── index.html                      landing page and project list
-├── styles.css                      the entire stylesheet
-├── 404.html
-├── staticwebapp.config.json        routing, headers, error handling
-├── projects/
-│   ├── this-site/
-│   │   └── index.html              this page
-│   ├── homelab/
-│   │   └── index.html
-│   └── shortener/
-│       └── index.html
-└── .github/
-    └── workflows/
-        └── azure-static-web-apps.yml</code></pre>
+├── public/
+│   ├── index.html                  landing page and project list
+│   ├── 404.html
+│   ├── styles.css                  the entire stylesheet
+│   └── projects/
+│       ├── this-site/
+│       │   └── index.html          this page
+│       ├── shortener/
+│       │   └── index.html
+│       └── shortener-infra/
+│           └── index.html
+└── wrangler.jsonc                  Cloudflare configuration</code></pre>
 
-        <p><code>index.html</code> is the default document, so <code>projects/homelab/index.html</code>
-        is served at <code>/projects/homelab/</code>. That keeps the URLs clean enough to paste into
+        <p><code>index.html</code> is the default document, so <code>projects/shortener/index.html</code>
+        is served at <code>/projects/shortener/</code>. That keeps the URLs clean enough to paste into
         a cover letter, and gives each project a directory to put diagrams or screenshots in later
         without a shared assets pile.</p>
 
         <p>Every asset reference is root-relative — <code>/styles.css</code>, not
         <code>styles.css</code>. A relative path resolves against the current directory, so from
-        <code>/projects/homelab/</code> it would look for a stylesheet that doesn't exist and the
+        <code>/projects/shortener/</code> it would look for a stylesheet that doesn't exist and the
         page would render unstyled. This is the kind of thing that works locally and breaks only
         once deployed.</p>
       </section>
@@ -175,52 +168,35 @@
         to harvest and no endpoint to defend.</p>
 
         <h3 class="sub-heading">A real 404 rather than a fallback</h3>
-        <p>Static Web Apps defaults to rewriting unmatched routes to <code>/index.html</code>,
-        which is correct for a single-page app and wrong here. A stale or mistyped project link
-        would silently return the homepage with a <code>200</code>, so a broken link would look
-        like a working one. The config overrides it to serve a real <code>404.html</code> with a
-        <code>404</code> status.</p>
+        <p>Serving the homepage for unmatched routes suits a single-page app and is wrong here: a broken link
+        would look like a working one. Setting <code>not_found_handling</code> to <code>404-page</code> serves
+        <code>404.html</code> with a <code>404</code> status.</p>
 
-        <h3 class="sub-heading">Free tier, deliberately</h3>
-        <p>Custom domains and managed certificates are included, and there's no compute to leave
-        running. The limits worth knowing are the storage cap and the lack of a per-app SLA —
-        neither of which matters for a personal site, both of which would for anything real.</p>
+        <h3 class="sub-heading">No Worker script</h3>
+        <p>The configuration only points at a directory of files. There is no code running per request, so
+        there is nothing to debug or keep up to date.</p>
       </section>
 
       <!-- ============================================================
            WHAT BROKE
            ============================================================ -->
       <section class="section" aria-labelledby="incident-heading">
-        <h2 class="section-heading" id="incident-heading">What broke: a build step for a site with no build</h2>
+        <h2 class="section-heading" id="incident-heading">What broke: one stray dot</h2>
 
-        <p>The first few deployments failed in the Actions log during the build stage, before
-        anything was uploaded.</p>
+        <p>The first deployment after the move to Cloudflare did not work. While reorganising the repository I
+        had accidentally named the folder <code>.public</code>, with a leading dot, while the configuration
+        pointed at <code>public</code>:</p>
 
-        <p>When Azure creates a Static Web App from a GitHub repository, it writes the workflow
-        file for you and the deploy action runs Oryx, a build-detection tool that inspects the
-        repository and infers the right toolchain. For a Node project it finds
-        <code>package.json</code> and runs an install and build. For plain HTML there is nothing
-        to detect, and rather than skipping the stage it failed on it.</p>
+        <pre class="code"><code>"assets": {
+  "directory": "./public",
+  "not_found_handling": "404-page"
+}</code></pre>
 
-        <p>The fix was to tell the action there is no build:</p>
+        <p>Renaming the folder fixed it.</p>
 
-        <pre class="code"><code>- uses: Azure/static-web-apps-deploy@v1
-  with:
-    azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
-    action: upload
-    app_location: "/"
-    output_location: ""
-    skip_app_build: true</code></pre>
-
-        <p>The part worth keeping is how it was found. The failure surfaced as a deployment error,
-        which invites you to start changing deployment settings. Reading the job log instead showed
-        the run never reached the upload step — it stopped inside build detection. That moves the
-        question from "why won't it deploy" to "why is it building at all", and the answer is that
-        a convenience default was doing work this repository didn't ask for.</p>
-
-        <p class="aside">A pattern worth naming: scaffolding generated on your behalf encodes
-        assumptions about your project. When it fails, the useful question is usually which
-        assumption is wrong, not which setting to change.</p>
+        <p class="aside">A leading dot is easy to miss, and also hides a folder in many file listings. When a
+        deployment cannot find its files, compare the configured path with the real one character by
+        character.</p>
       </section>
 
       <!-- ============================================================
@@ -230,18 +206,15 @@
         <h2 class="section-heading" id="next-heading">Still to do</h2>
 
         <ul class="entry-points">
-          <li>Custom domain, once nameservers move to a provider with a DNS API.</li>
-          <li>A content security policy and the rest of the security headers, set in
-          <code>staticwebapp.config.json</code>.</li>
-          <li>A link checker in the workflow, so a renamed project folder fails the build instead
-          of quietly producing a dead link.</li>
+          <li>A content security policy and the rest of the security headers.</li>
+          <li>A link checker, so a renamed project folder is caught before it produces a dead link.</li>
         </ul>
       </section>
 
     </main>
 
     <footer class="footer">
-      <p><a href="/">All projects</a> · Last updated September 2026.</p>
+      <p><a href="/">All projects</a> · Last updated December 2026.</p>
     </footer>
 
   </div>

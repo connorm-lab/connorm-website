@@ -64,14 +64,14 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/this-site/">This site - Azure Static Web App</a>
+              <a href="/projects/this-site/">This site - Cloudflare Workers static assets</a>
             </h3>
-            <p class="project-desc">This is a static site hosted in Azure as a Static Web App.  It is deployed and updated from a Git repository
-            on every push, with no web server to maintain.  I have included the documentation here
-            because the deployment process is the interesting part, not the HTML.</p>
-            <p class="project-stack">Azure Static Web Apps · GitHub Actions</p>
-            <p class="project-hook">Getting the build step to stop fighting a site that doesn't
-            need building.</p>
+            <p class="project-desc">This is a static site served by Cloudflare Workers.  It is deployed from a Git repository
+            on every push to the main branch, with preview deployments for other branches and no web server to maintain.
+            It was first hosted on Azure Static Web Apps and later moved to Cloudflare.</p>
+            <p class="project-stack">Cloudflare Workers · Cloudflare DNS · Git integration · Wrangler</p>
+            <p class="project-hook">The deployment that failed after the move, caused by a single
+            stray character in a folder name.</p>
           </article>
 
           <article class="project">
@@ -275,7 +275,7 @@
     </main>
 
     <footer class="footer">
-      <p>Last updated [Month Year]. Source on <a href="https://github.com/connorm-lab/connorm-website">GitHub</a>.</p>
+      <p>Last updated December 2026. Source on <a href="https://github.com/connorm-lab/connorm-website">GitHub</a>.</p>
     </footer>
 
   </div>
