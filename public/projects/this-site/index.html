@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>This site — Connor Mulholland</title>
+  <title>This site — Cloudflare Workers static assets — Connor Mulholland</title>
   <meta name="description" content="How this site is built and deployed: static HTML on Cloudflare Workers static assets, published through Cloudflare's Git integration.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,8 +18,8 @@
   <div class="page">
 
     <header class="masthead masthead--project">
-      <p class="backlink"><a href="/">All projects</a></p>
-      <h1 class="project-title">This site - Cloudflare Workers static assets</h1>
+      <p class="backlink"><a href="/">← All projects</a></p>
+      <h1 class="project-title">This site — Cloudflare Workers static assets</h1>
       <p class="project-summary">Static HTML and CSS, served by Cloudflare Workers and deployed through
       Cloudflare's Git integration on every push to <code>main</code>. No server, no framework, no build step.</p>
       <p class="meta">Updated December 2026 · <a href="https://github.com/connorm-lab/connorm-website">Source on GitHub</a></p>
@@ -27,9 +27,6 @@
 
     <main id="main" class="prose">
 
-      <!-- ============================================================
-           WHY
-           ============================================================ -->
       <section class="section" aria-labelledby="why-heading">
         <h2 class="section-heading" id="why-heading">Why it exists</h2>
 
@@ -50,15 +47,6 @@
         integration, so I moved this site across as well.</p>
       </section>
 
-      <!-- ============================================================
-           DEPLOYMENT PIPELINE — the diagram
-
-           Built as a vertical pipeline rather than an image so it
-           reflows on a phone, stays selectable, and needs no
-           JavaScript. The spine is the same one the timeline uses;
-           a deployment genuinely is a sequence, so the rule is
-           carrying information.
-           ============================================================ -->
       <section class="section" aria-labelledby="pipeline-heading">
         <h2 class="section-heading" id="pipeline-heading">How a change reaches the internet</h2>
 
@@ -112,9 +100,6 @@
         </figure>
       </section>
 
-      <!-- ============================================================
-           STRUCTURE
-           ============================================================ -->
       <section class="section" aria-labelledby="structure-heading">
         <h2 class="section-heading" id="structure-heading">How the repository is laid out</h2>
 
@@ -124,6 +109,7 @@
 ├── public/
 │   ├── index.html                  landing page and project list
 │   ├── 404.html
+│   ├── _headers                    security headers
 │   ├── styles.css                  the entire stylesheet
 │   └── projects/
 │       ├── this-site/
@@ -146,9 +132,6 @@
         once deployed.</p>
       </section>
 
-      <!-- ============================================================
-           DECISIONS
-           ============================================================ -->
       <section class="section" aria-labelledby="decisions-heading">
         <h2 class="section-heading" id="decisions-heading">Decisions and tradeoffs</h2>
 
@@ -177,9 +160,6 @@
         there is nothing to debug or keep up to date.</p>
       </section>
 
-      <!-- ============================================================
-           WHAT BROKE
-           ============================================================ -->
       <section class="section" aria-labelledby="incident-heading">
         <h2 class="section-heading" id="incident-heading">What broke: one stray dot</h2>
 
@@ -199,16 +179,35 @@
         character.</p>
       </section>
 
-      <!-- ============================================================
-           NEXT
-           ============================================================ -->
       <section class="section" aria-labelledby="next-heading">
         <h2 class="section-heading" id="next-heading">Still to do</h2>
 
         <ul class="entry-points">
-          <li>A content security policy and the rest of the security headers.</li>
           <li>A link checker, so a renamed project folder is caught before it produces a dead link.</li>
         </ul>
+      </section>
+
+      <section class="section" aria-labelledby="stack-heading">
+        <h2 class="section-heading" id="stack-heading">Stack</h2>
+
+        <dl class="skills">
+          <div class="skill-group">
+            <dt>Site</dt>
+            <dd>HTML, CSS, IBM Plex Sans via Google Fonts</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Hosting</dt>
+            <dd>Cloudflare Workers static assets</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Deployment</dt>
+            <dd>GitHub, Cloudflare Git integration, Wrangler</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Network</dt>
+            <dd>Cloudflare DNS, managed TLS</dd>
+          </div>
+        </dl>
       </section>
 
     </main>

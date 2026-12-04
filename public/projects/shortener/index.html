@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>URL shortener — Connor Mulholland</title>
+  <title>URL shortener — Azure Container App — Connor Mulholland</title>
   <meta name="description" content="A FastAPI URL shortener containerised and deployed to Azure Container Apps, with the database credential held in Key Vault and retrieved via managed identity.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
@@ -18,9 +18,9 @@
   <div class="page">
 
     <header class="masthead masthead--project">
-      <p class="backlink"><a href="../../">&larr; All projects</a></p>
+      <p class="backlink"><a href="/">← All projects</a></p>
 
-      <h1 class="project-title">URL shortener</h1>
+      <h1 class="project-title">URL shortener — Azure Container App</h1>
 
       <p class="project-summary">A small FastAPI service, containerised and built
       once in CI, running unchanged on a Raspberry Pi and on Azure Container Apps.
@@ -30,15 +30,12 @@
       <p class="meta">
         <a href="https://github.com/connorm-lab/shortener">Source on GitHub</a>
         &nbsp;·&nbsp;
-        Infrastructure in <a href="../shortener-infra/">shortener-infra</a>
+        Infrastructure in <a href="/projects/shortener-infra/">shortener-infra</a>
       </p>
     </header>
 
     <main id="main" class="prose">
 
-      <!-- ============================================================
-           WHY
-           ============================================================ -->
       <section class="section" aria-labelledby="why-heading">
         <h2 class="section-heading" id="why-heading">What this was for</h2>
 
@@ -60,9 +57,6 @@
         working state.</p>
       </section>
 
-      <!-- ============================================================
-           WHAT IT DOES
-           ============================================================ -->
       <section class="section" aria-labelledby="api-heading">
         <h2 class="section-heading" id="api-heading">The service</h2>
 
@@ -88,9 +82,6 @@
         so a generated code can never shadow a real route.</p>
       </section>
 
-      <!-- ============================================================
-           CONFIGURATION
-           ============================================================ -->
       <section class="section" aria-labelledby="config-heading">
         <h2 class="section-heading" id="config-heading">Configuration and secrets</h2>
 
@@ -139,9 +130,6 @@
         immediately.</p>
       </section>
 
-      <!-- ============================================================
-           PIPELINE
-           ============================================================ -->
       <section class="section" aria-labelledby="pipeline-heading">
         <h2 class="section-heading" id="pipeline-heading">Build and deploy pipeline</h2>
 
@@ -215,9 +203,6 @@
         </figure>
       </section>
 
-      <!-- ============================================================
-           STRUCTURE
-           ============================================================ -->
       <section class="section" aria-labelledby="structure-heading">
         <h2 class="section-heading" id="structure-heading">Repository structure</h2>
 
@@ -247,9 +232,6 @@
         changes without a rebuild.</p>
       </section>
 
-      <!-- ============================================================
-           DECISIONS
-           ============================================================ -->
       <section class="section" aria-labelledby="decisions-heading">
         <h2 class="section-heading" id="decisions-heading">Decisions worth explaining</h2>
 
@@ -306,9 +288,6 @@
         pulls it.</p>
       </section>
 
-      <!-- ============================================================
-           DEBUGGING
-           ============================================================ -->
       <section class="section" aria-labelledby="incidents-heading">
         <h2 class="section-heading" id="incidents-heading">Two failures worth recording</h2>
 
@@ -355,9 +334,6 @@
         created is a platform problem, and there is nothing to read.</p>
       </section>
 
-      <!-- ============================================================
-           LIMITATIONS
-           ============================================================ -->
       <section class="section" aria-labelledby="limits-heading">
         <h2 class="section-heading" id="limits-heading">Known limitations</h2>
 
@@ -392,9 +368,6 @@
         codes are permanent.</p>
       </section>
 
-      <!-- ============================================================
-           STACK
-           ============================================================ -->
       <section class="section" aria-labelledby="stack-heading">
         <h2 class="section-heading" id="stack-heading">Stack</h2>
 
@@ -421,7 +394,7 @@
     </main>
 
     <footer class="footer">
-      <p><a href="../../">Back to all projects</a> &nbsp;·&nbsp; Last updated December 2026</p>
+      <p><a href="/">All projects</a> · Last updated December 2026.</p>
     </footer>
 
   </div>

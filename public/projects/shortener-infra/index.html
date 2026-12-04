@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Terraform infrastructure — Connor Mulholland</title>
+  <title>Infrastructure as code — Terraform — Connor Mulholland</title>
   <meta name="description" content="Declarative Azure infrastructure for a containerised API: Container Apps, managed PostgreSQL, Key Vault and RBAC, provisioned with Terraform and destroyed between sessions.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
@@ -18,9 +18,9 @@
   <div class="page">
 
     <header class="masthead masthead--project">
-      <p class="backlink"><a href="../../">&larr; All projects</a></p>
+      <p class="backlink"><a href="/">← All projects</a></p>
 
-      <h1 class="project-title">Infrastructure as code</h1>
+      <h1 class="project-title">Infrastructure as code — Terraform</h1>
 
       <p class="project-summary">The Azure environment behind the URL shortener,
       rebuilt declaratively in Terraform. Nine resources, one command, and an
@@ -31,15 +31,12 @@
       <p class="meta">
         <a href="https://github.com/connorm-lab/shortener-infra">Source on GitHub</a>
         &nbsp;·&nbsp;
-        Application in <a href="../shortener/">shortener</a>
+        Application in <a href="/projects/shortener/">shortener</a>
       </p>
     </header>
 
     <main id="main" class="prose">
 
-      <!-- ============================================================
-           WHY
-           ============================================================ -->
       <section class="section" aria-labelledby="why-heading">
         <h2 class="section-heading" id="why-heading">Why rebuild what already worked</h2>
 
@@ -66,9 +63,6 @@
         resource does and why it is there, leaving only the syntax to learn.</p>
       </section>
 
-      <!-- ============================================================
-           WHAT IT PROVISIONS
-           ============================================================ -->
       <section class="section" aria-labelledby="resources-heading">
         <h2 class="section-heading" id="resources-heading">What it provisions</h2>
 
@@ -108,9 +102,6 @@
 )</code></div>
       </section>
 
-      <!-- ============================================================
-           IDENTITY CHAIN
-           ============================================================ -->
       <section class="section" aria-labelledby="identity-heading">
         <h2 class="section-heading" id="identity-heading">The credential path</h2>
 
@@ -190,9 +181,6 @@
         </figure>
       </section>
 
-      <!-- ============================================================
-           STRUCTURE
-           ============================================================ -->
       <section class="section" aria-labelledby="structure-heading">
         <h2 class="section-heading" id="structure-heading">Repository structure</h2>
 
@@ -210,7 +198,7 @@
 
         <p>Infrastructure lives in its own repository, separate from the
         application. Different lifecycles, different review requirements, and a
-        change to a Caddy route or a Python handler has no business triggering an
+        change to a Python handler has no business triggering an
         infrastructure plan.</p>
 
         <h3 class="sub-heading">What must never be committed</h3>
@@ -229,9 +217,6 @@
         run next month produce the same result.</p>
       </section>
 
-      <!-- ============================================================
-           DECISIONS
-           ============================================================ -->
       <section class="section" aria-labelledby="decisions-heading">
         <h2 class="section-heading" id="decisions-heading">Decisions worth explaining</h2>
 
@@ -281,9 +266,6 @@
         application is connected to a database with no tables in it.</p>
       </section>
 
-      <!-- ============================================================
-           INCIDENTS
-           ============================================================ -->
       <section class="section" aria-labelledby="incidents-heading">
         <h2 class="section-heading" id="incidents-heading">Recovering from a partial apply</h2>
 
@@ -324,9 +306,6 @@ imported into the State</code></div>
         variable now rejects anything without a registry and a tag.</p>
       </section>
 
-      <!-- ============================================================
-           LIMITATIONS
-           ============================================================ -->
       <section class="section" aria-labelledby="limits-heading">
         <h2 class="section-heading" id="limits-heading">Known limitations</h2>
 
@@ -359,9 +338,6 @@ imported into the State</code></div>
         the next structural step.</p>
       </section>
 
-      <!-- ============================================================
-           STACK
-           ============================================================ -->
       <section class="section" aria-labelledby="stack-heading">
         <h2 class="section-heading" id="stack-heading">Stack</h2>
 
@@ -392,7 +368,7 @@ imported into the State</code></div>
     </main>
 
     <footer class="footer">
-      <p><a href="../../">Back to all projects</a> &nbsp;·&nbsp; Last updated December 2026</p>
+      <p><a href="/">All projects</a> · Last updated December 2026.</p>
     </footer>
 
   </div>

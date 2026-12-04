@@ -17,46 +17,23 @@
 
   <div class="page">
 
-    <!-- ============================================================
-         HEADER
-         Deliberately short. No email — the resume carries contact
-         details, and this page is read by someone who already has it.
-         ============================================================ -->
     <header class="masthead">
       <h1 class="name">Connor Mulholland</h1>
       <p class="role">Infrastructure &amp; Cloud Platforms Specialist · Adelaide, Australia</p>
 
       <ul class="contact">
-        <li><a href="https://github.com/connorm-lab/">My Github</a></li>
-        <li><a href="https://linkedin.com/in/connor-mulholland-5a317b212">My LinkedIn</a></li>
+        <li><a href="https://github.com/connorm-lab/">GitHub</a></li>
+        <li><a href="https://linkedin.com/in/connor-mulholland-5a317b212">LinkedIn</a></li>
       </ul>
     </header>
 
     <main id="main">
 
-      <!-- ============================================================
-           INTRO
-           Says what the site is for in the first sentence. Someone
-           landing here from a job application should immediately
-           understand this is the detail, not a second resume.
-           ============================================================ -->
       <section class="section intro">
-        <p class="lede">These are write-ups, documentation and examples of things I have built and run.
-        Including the architecture and the decisions I made in the setup.  I have also included problems that showed up once the services
-        and infrastructure was running.  This site is intended to be an appendix to my resume to showcase some of my personal work setting up and configuring
-        cloud platforms and cloud infrastructure.</p>
+        <p class="lede">Write-ups of infrastructure and cloud projects I've built: how they're designed, why I made
+        those decisions, and what broke. A companion to my resume.</p>
       </section>
 
-      <!-- ============================================================
-           PROJECTS
-           The whole point of the site. Each entry is a summary that
-           links to its own page. Keep the summary to: what it is,
-           what it's built on, and one specific thing worth reading
-           about. The last line is the hook — it's what makes someone
-           click through rather than skim past.
-
-           Replace [slug] with the page path, e.g. /projects/homelab/
-           ============================================================ -->
       <section class="section" aria-labelledby="projects-heading">
         <h2 class="section-heading" id="projects-heading">Projects</h2>
 
@@ -64,7 +41,7 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/this-site/">This site - Cloudflare Workers static assets</a>
+              <a href="/projects/this-site/">This site — Cloudflare Workers static assets</a>
             </h3>
             <p class="project-desc">This is a static site served by Cloudflare Workers.  It is deployed from a Git repository
             on every push to the main branch, with preview deployments for other branches and no web server to maintain.
@@ -76,10 +53,9 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/shortener/">URL shortener - Azure Container App</a>
+              <a href="/projects/shortener/">URL shortener — Azure Container App</a>
             </h3>
-            <p class="project-desc">A small Python application that uses the FastAPI service that was originally
-            built in a local Docker container and ported into Azure.  It has multi-architecture
+            <p class="project-desc">A small FastAPI service, first built in a local Docker container, then moved to Azure.  It has multi-architecture
             image builds, a managed Postgres backend, and database credentials pulled from an 
             Azure Key Vault at runtime using a managed identity rather than stored anywhere in the
             image or the repo.</p>
@@ -90,11 +66,11 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/shortener-infra/">Infrastructure as code for the above project</a>
+              <a href="/projects/shortener-infra/">Infrastructure as code — Terraform</a>
             </h3>
             <p class="project-desc"> This project is a rebuilding of the shortener's
             Azure footprint in Terraform so the environment can be torn down and recreated rather than
-            clicked together once and never touched again.  It covers provider configuratiion, resource naming,
+            clicked together once and never touched again.  It covers provider configuration, resource naming,
             and recovering the infrastructure state after a partial/failed apply. </p>
             <p class="project-stack">Terraform · azurerm provider</p>
             <p class="project-hook">What to do when an apply fails halfway and the state file
@@ -103,12 +79,12 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/homelab/">Homelab - Self-hosted service stack</a>
+              <a href="/projects/homelab/">Homelab — self-hosted service stack</a>
             </h3>
             <p class="project-desc">A small set of services running on a Raspberry Pi for family use.
             It includes a reverse proxy, internal DNS server with ad filtering, a wiki, a LAN-only mail server,
             and file sharing.  All running in Docker containers so they are rebuildable from configuration
-            rather than memory.  Also includes a backup script running nightly as a CRON job to an external USB.</p>
+            rather than memory.  Also includes a backup script running nightly as a cron job to an external USB.</p>
             <p class="project-stack">Docker Compose · Caddy · Pi-hole · Unbound · BookStack · MariaDB</p>
             <p class="project-hook">Includes the restore rehearsal that failed, and why the
             database port had to stay unchanged even after remapping the published ports.</p>
@@ -116,12 +92,12 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/remote-access/">VPN - Remote homelab access without port forwarding</a>
+              <a href="/projects/remote-access/">VPN — remote homelab access without port forwarding</a>
             </h3>
-            <p class="project-desc">This project was to setup a VPN service running on my Raspberry Pi so my
+            <p class="project-desc">This project was to set up a VPN service running on my Raspberry Pi so my
             internal services could be reached from outside the house without exposing anything to
             the public internet.  Using a mesh VPN with subnet routing and split DNS, so internal hostnames
-            resolve correctly from a laptop on someone elses network.</p>
+            resolve correctly from a laptop on someone else's network.</p>
             <p class="project-stack">Tailscale · split DNS · Linux networking</p>
             <p class="project-hook">Why subnet routes are opt-in on Linux and silently ignored
             everywhere else, and how a throughput problem was traced to offload settings.</p>
@@ -131,7 +107,7 @@
             <h3 class="project-name">
               <a href="/projects/identity/">Identity and mail for a custom domain</a>
             </h3>
-            <p class="project-desc">This was a project of mine to setup
+            <p class="project-desc">This was a project of mine to set up
             my own Microsoft 365 tenant with my existing Azure/Entra ID subscription, with the
             intention to set it up for use with my family internally for collaboration.  The process
             included custom domain verification, shared mailboxes, and hardware security key enrolment
@@ -144,12 +120,6 @@
         </div>
       </section>
 
-      <!-- ============================================================
-           BACKGROUND
-           Condensed hard. The resume already has dates, titles and
-           bullets — repeating them here just gives a reader two
-           versions to reconcile. Three lines, no detail.
-           ============================================================ -->
       <section class="section" aria-labelledby="background-heading">
         <h2 class="section-heading" id="background-heading">Background</h2>
 
@@ -159,18 +129,13 @@
         </p>
       </section>
 
-      <!-- ============================================================
-           SKILLS
-           Kept because it's genuinely useful for skim-reading and
-           keyword matching. Grouped by purpose, not by category type.
-           ============================================================ -->
       <section class="section" aria-labelledby="skills-heading">
         <h2 class="section-heading" id="skills-heading">Working with</h2>
 
         <dl class="skills">
           <div class="skill-group">
             <dt>Cloud</dt>
-            <dd>Azure — Container Apps, Static Web Apps, Key Vault, managed identity, PostgreSQL Flexible Server</dd>
+            <dd>Azure — Container Apps, Static Web Apps, Key Vault, managed identity, PostgreSQL Flexible Server · Microsoft 365 · Entra ID · Cloudflare</dd>
           </div>
           <div class="skill-group">
             <dt>Infrastructure</dt>
@@ -187,11 +152,6 @@
         </dl>
       </section>
 
-      <!-- ============================================================
-           CERTIFICATIONS
-           Delete this whole section if you don't have any yet. An
-           empty or aspirational section reads worse than no section.
-           ============================================================ -->
       <section class="section" aria-labelledby="certifications-heading">
         <h2 class="section-heading" id="certifications-heading">Certifications</h2>
 
@@ -208,7 +168,7 @@
           <article class="entry">
             <p class="entry-date"><time datetime="2025">2025</time></p>
             <div class="entry-body">
-              <h3 class="entry-role">Certificate IV - Information Technology (Networking)</h3>
+              <h3 class="entry-role">Certificate IV — Information Technology (Networking)</h3>
               <p class="entry-org">Australian College of Commerce and Management</p>
             </div>
           </article>
@@ -224,7 +184,7 @@
           <article class="entry">
             <p class="entry-date"><time datetime="2024">2024</time></p>
             <div class="entry-body">
-              <h3 class="entry-role">MOS-310 | Microsoft 365 Specialist: Microsoft Excel</h3>
+              <h3 class="entry-role">MOS-110, 210, 310 | Microsoft 365 Specialist: Word, PowerPoint, Excel</h3>
               <p class="entry-org">Microsoft</p>
             </div>
           </article>
@@ -232,39 +192,7 @@
           <article class="entry">
             <p class="entry-date"><time datetime="2024">2024</time></p>
             <div class="entry-body">
-              <h3 class="entry-role">MOS-210 | Microsoft 365 Specialist: Microsoft Powerpoint</h3>
-              <p class="entry-org">Microsoft</p>
-            </div>
-          </article>
-
-          <article class="entry">
-            <p class="entry-date"><time datetime="2024">2024</time></p>
-            <div class="entry-body">
-              <h3 class="entry-role">MOS-110 | Microsoft 365 Specialist: Microsoft Word</h3>
-              <p class="entry-org">Microsoft</p>
-            </div>
-          </article>
-
-          <article class="entry">
-            <p class="entry-date"><time datetime="2024">2024</time></p>
-            <div class="entry-body">
-              <h3 class="entry-role">TS-101 | IT Specialist: Networking</h3>
-              <p class="entry-org">Pearson VUE</p>
-            </div>
-          </article>
-
-          <article class="entry">
-            <p class="entry-date"><time datetime="2024">2024</time></p>
-            <div class="entry-body">
-              <h3 class="entry-role">TS-102 | IT Specialist - Network Security</h3>
-              <p class="entry-org">Pearson VUE</p>
-            </div>
-          </article>
-
-          <article class="entry">
-            <p class="entry-date"><time datetime="2024">2024</time></p>
-            <div class="entry-body">
-              <h3 class="entry-role">TS-103 | IT Specialist - Device Configuration and Management</h3>
+              <h3 class="entry-role">TS-101, 102, 103 | IT Specialist: Networking, Network Security, Device Configuration and Management</h3>
               <p class="entry-org">Pearson VUE</p>
             </div>
           </article>
