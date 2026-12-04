@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://connormulholland.com/sitemap.xml

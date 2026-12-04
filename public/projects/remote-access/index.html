@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPN — remote homelab access without port forwarding — Connor Mulholland</title>
+  <meta name="description" content="Reaching homelab services from outside the house with a mesh VPN, without port forwarding.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+
+    <header class="masthead masthead--project">
+      <p class="backlink"><a href="/">← All projects</a></p>
+      <h1 class="project-title">VPN — remote homelab access without port forwarding</h1>
+      <p class="project-summary">Remote access to my homelab over a mesh VPN, with nothing exposed to the public internet.</p>
+      <p class="meta">Updated December 2026</p>
+    </header>
+
+    <main id="main" class="prose">
+
+      <section class="section" aria-labelledby="overview-heading">
+        <h2 class="section-heading" id="overview-heading">What it is for</h2>
+
+        <p>Tailscale on my Raspberry Pi, so that the services in my <a href="/projects/homelab/">homelab</a>
+        can be reached from outside the house without exposing anything to the public internet.</p>
+      </section>
+
+      <section class="section" aria-labelledby="why-heading">
+        <h2 class="section-heading" id="why-heading">Why Tailscale</h2>
+
+        <h3 class="sub-heading">No port forwarding or dynamic DNS</h3>
+        <p>The home connection is dynamic, and some Australian ISP plans sit behind carrier-grade NAT. Tailscale's NAT traversal works without opening ports or tracking a changing address.</p>
+
+        <h3 class="sub-heading">No inbound attack surface</h3>
+        <p>Nothing on the Pi is published to the internet, which matters on a box that also holds mail, a wiki and DNS.</p>
+
+        <h3 class="sub-heading">WireGuard without the key handling</h3>
+        <p>It uses WireGuard underneath, without having to distribute and manage keys by hand.</p>
+
+        <h3 class="sub-heading">The trade-off</h3>
+        <p>Device authorisation depends on Tailscale's coordination service, a third party. Traffic stays encrypted end to end and private keys stay on each device. Headscale, a self-hosted control server, is the fallback if that dependency becomes a concern.</p>
+      </section>
+
+      <section class="section" aria-labelledby="design-heading">
+        <h2 class="section-heading" id="design-heading">How it works</h2>
+
+        <figure class="figure">
+          <ol class="flow">
+
+            <li class="flow-stage">
+              <p class="flow-where">Client</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Connect to the tailnet</h3>
+                <p class="flow-detail">The remote device joins the same private network as the Pi.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">DNS</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Resolve through Pi-hole</h3>
+                <p class="flow-detail">The Pi is set as the global nameserver and overrides local DNS, so internal names resolve on any connected client.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Subnet route</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Reach the home network</h3>
+                <p class="flow-detail">The Pi advertises the home subnet. The route also has to be approved in the admin console.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Caddy</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Open the service</h3>
+                <p class="flow-detail">The reverse proxy routes the hostname to the right container.</p>
+              </div>
+            </li>
+
+          </ol>
+          <figcaption class="figcaption">Names come from Pi-hole, and traffic travels over the advertised route.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" aria-labelledby="dns-heading">
+        <h2 class="section-heading" id="dns-heading">A global nameserver instead of split DNS</h2>
+
+        <p>I first used split DNS, sending only internal names to the Pi. Android handles per-domain DNS poorly,
+        so I replaced it by making the Pi the nameserver for everything while Tailscale is connected.</p>
+
+        <p class="aside">The cost is that if the Pi or the home connection is down, connected devices lose DNS
+        altogether, not just internal names. I accepted that, as Tailscale is only used to reach the Pi.</p>
+      </section>
+
+      <section class="section" aria-labelledby="incident-heading">
+        <h2 class="section-heading" id="incident-heading">What broke: names that would not load</h2>
+
+        <p>From an Ubuntu laptop away from home, the Pi answered on its Tailscale address but none of the
+        services behind the proxy loaded by name. Several problems were stacked, which made the symptoms
+        confusing.</p>
+
+        <p>Reaching a device on its Tailscale address is direct traffic between the two, so it does not test
+        the subnet route at all. I checked one layer at a time:</p>
+
+        <pre class="code"><code>dig &lt;name&gt;                      # does it resolve, and which server answered?
+ping -c3 &lt;pi-lan-address&gt;       # is the LAN address reachable?
+curl -v -k --resolve &lt;name&gt;:443:&lt;pi-lan-address&gt; https://&lt;name&gt;/</code></pre>
+
+        <p>Pi-hole was answering over the tunnel and the remote network used a different subnet, but the
+        route was missing from the laptop's routing table. The client had not accepted it. Linux is the
+        platform where subnet routes are opt-in; Windows, macOS, iOS and Android install them automatically.</p>
+
+        <pre class="code"><code>sudo tailscale set --accept-routes</code></pre>
+
+        <p>The setting persists, but every new Linux client needs it.</p>
+      </section>
+
+      <section class="section" aria-labelledby="limits-heading">
+        <h2 class="section-heading" id="limits-heading">Known limitations</h2>
+
+        <p><strong>Subnet collisions.</strong> The home network uses a common router default. If a remote
+        network uses the same range, the local route wins and the home LAN address is unreachable. Renumbering
+        would mean changing too much that depends on the current addresses, so I have not done it.</p>
+
+        <p><strong>DNS depends on the Pi</strong> while a device is connected, as described above.</p>
+      </section>
+
+      <section class="section" aria-labelledby="stack-heading">
+        <h2 class="section-heading" id="stack-heading">Stack</h2>
+
+        <dl class="skills">
+          <div class="skill-group">
+            <dt>VPN</dt>
+            <dd>Tailscale (WireGuard), subnet router</dd>
+          </div>
+          <div class="skill-group">
+            <dt>DNS</dt>
+            <dd>Pi-hole, Unbound, Tailscale DNS override</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Proxy</dt>
+            <dd>Caddy</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Host</dt>
+            <dd>Raspberry Pi, Ubuntu Server</dd>
+          </div>
+        </dl>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><a href="/">All projects</a> · Last updated December 2026.</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>

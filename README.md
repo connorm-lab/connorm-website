@@ -27,6 +27,10 @@ the content ever justifies it.
 │   └── projects/
 │       ├── this-site/
 │       │   └── index.html          Project write-up
+│       ├── homelab/
+│       │   └── index.html          Project write-up
+│       ├── remote-access/
+│       │   └── index.html          Project write-up
 │       ├── rihla-fragrances/
 │       │   └── index.html          Project write-up
 │       ├── shortener/
@@ -43,8 +47,8 @@ Adding a project means creating a directory under `public/projects/`, copying an
 existing write-up as a starting point, and linking to it from the landing page
 and the 404 page.
 
-The homelab, remote access and identity write-ups are still to be written, so
-their links do not resolve yet.
+The identity and mail write-up is still to be written, so its link does not
+resolve yet.
 
 ---
 

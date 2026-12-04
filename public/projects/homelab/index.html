@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homelab — self-hosted service stack — Connor Mulholland</title>
+  <meta name="description" content="A Raspberry Pi running family services in Docker behind a single reverse proxy.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+
+    <header class="masthead masthead--project">
+      <p class="backlink"><a href="/">← All projects</a></p>
+      <h1 class="project-title">Homelab — self-hosted service stack</h1>
+      <p class="project-summary">Family services on a Raspberry Pi, run in Docker containers behind a single reverse proxy.</p>
+      <p class="meta">Updated December 2026</p>
+    </header>
+
+    <main id="main" class="prose">
+
+      <section class="section" aria-labelledby="overview-heading">
+        <h2 class="section-heading" id="overview-heading">What it is</h2>
+
+        <p>A small set of services for family use, running in Docker containers on a Raspberry Pi with Ubuntu
+        Server. It includes a family website, DNS with ad filtering using Pi-hole and Unbound, a wiki, a LAN-only mail server with webmail,
+        and file sharing. The containers are defined in Docker Compose so they can be rebuilt from configuration
+        rather than memory.</p>
+      </section>
+
+      <section class="section" aria-labelledby="flow-heading">
+        <h2 class="section-heading" id="flow-heading">How a request reaches a service</h2>
+
+        <figure class="figure">
+          <ol class="flow">
+
+            <li class="flow-stage">
+              <p class="flow-where">Device</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Browse to a name</h3>
+                <p class="flow-detail">Each service has its own hostname.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Caddy</p>
+              <div class="flow-body">
+                <h3 class="flow-title">One front door</h3>
+                <p class="flow-detail">Caddy holds ports 80 and 443 and routes each hostname to its service.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Docker</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Reach the container</h3>
+                <p class="flow-detail">Other services publish no web ports of their own, so they are reached through the proxy.</p>
+              </div>
+            </li>
+
+          </ol>
+          <figcaption class="figcaption">Web traffic goes through the reverse proxy, with one fallback route for Pi-hole.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" aria-labelledby="decisions-heading">
+        <h2 class="section-heading" id="decisions-heading">Decisions worth explaining</h2>
+
+        <h3 class="sub-heading">A family intranet that works offline</h3>
+        <p>The noticeboard site is hand-written HTML and CSS with system fonts, so it still works when the internet connection does not.</p>
+
+        <h3 class="sub-heading">dufs for file sharing</h3>
+        <p>dufs replaced FileBrowser after that project was archived and stopped receiving security fixes. It is a single binary with very little configuration.</p>
+
+        <h3 class="sub-heading">A mail server that cannot send outside</h3>
+        <p>The mail server is a lab, deliberately limited to the LAN, which takes deliverability, blocklists and a residential connection out of the picture. It runs in plaintext so the protocol can be read in the logs, and the spam, virus and ban tooling aimed at internet traffic is switched off.</p>
+        <h3 class="sub-heading">A single reverse proxy</h3>
+        <p>Removing the other port mappings leaves one place to manage web access, and services are addressed by name instead of port number.</p>
+
+        <h3 class="sub-heading">Keeping a fallback to Pi-hole</h3>
+        <p>Pi-hole still publishes its own port, so it can be reached if the proxy is the thing that is broken.</p>
+
+        <h3 class="sub-heading">Internal-only names</h3>
+        <p>Services are named under <code>my.home</code>, served by Pi-hole and routed by Caddy. No public
+        domain is involved.</p>
+
+        <h3 class="sub-heading">Separating configuration from data</h3>
+        <p>Compose files, proxy configuration and scripts are kept in a private repository. Service data and environment files are excluded from it. The proxy configuration is mounted read-only, and certificate storage is persisted.</p>
+      </section>
+
+      <section class="section" aria-labelledby="backups-heading">
+        <h2 class="section-heading" id="backups-heading">Backups and restore testing</h2>
+
+        <p>A script runs nightly from cron. It dumps the wiki database, archives the stack directory and
+        rotates old copies onto an ext4 USB drive. Databases are dumped rather than copied, because copying
+        live database files gives an inconsistent snapshot.</p>
+
+        <p>The script first checks that the drive is mounted and stops if it is not. Without that check, a
+        failed mount would quietly write the backups to the SD card.</p>
+
+        <p>I tested the restore in two stages: importing the dump into a throwaway database container, then
+        bringing up a full copy of the stack beside the live one on different published ports.</p>
+      </section>
+
+      <section class="section" aria-labelledby="incident-heading">
+        <h2 class="section-heading" id="incident-heading">What broke: the restore rehearsal</h2>
+
+        <p>In the parallel copy, the wiki could not reach its database and reported
+        <code>Connection refused</code>. While renumbering the published ports I had also changed the wiki's
+        <code>DB_PORT</code> setting to 13306.</p>
+
+        <p>Traffic between containers uses the port the service listens on inside the network and ignores
+        published mappings. Only the host side of each mapping needed to change.</p>
+
+        <p class="aside">A real restore also has an order: the database starts first so it creates its account
+        and empty schema, the dump is imported, and only then does the wiki start, with its URL set to match
+        the new host.</p>
+      </section>
+
+      <section class="section" aria-labelledby="limits-heading">
+        <h2 class="section-heading" id="limits-heading">Known limitations and next steps</h2>
+
+        <p><strong>No publicly trusted certificates.</strong> A <code>my.home</code> name can never hold one. Trusted
+        HTTPS would mean installing a private certificate authority on every device, or using a different name.</p>
+
+        <p><strong>No monitoring.</strong> Nothing currently reports a stopped container, and backups have to be
+        checked by reading the log.</p>
+
+        <p><strong>One person understands it.</strong> The restore procedure and emergency access details still
+        need to be written down for the rest of the family.</p>
+      </section>
+
+      <section class="section" aria-labelledby="stack-heading">
+        <h2 class="section-heading" id="stack-heading">Stack</h2>
+
+        <dl class="skills">
+          <div class="skill-group">
+            <dt>Host</dt>
+            <dd>Raspberry Pi, Ubuntu Server</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Containers</dt>
+            <dd>Docker, Docker Compose</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Network</dt>
+            <dd>Caddy, Pi-hole, Unbound</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Services</dt>
+            <dd>nginx, BookStack, MariaDB, docker-mailserver, Roundcube, dufs</dd>
+          </div>
+        </dl>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><a href="/">All projects</a> · Last updated December 2026.</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>

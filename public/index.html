@@ -21,7 +21,7 @@
 
     <header class="masthead">
       <h1 class="name">Connor Mulholland</h1>
-      <p class="role">Infrastructure &amp; Cloud Platforms Specialist · Adelaide, Australia</p>
+      <p class="role">Cloud Platforms Specialist · Adelaide, Australia</p>
 
       <ul class="contact">
         <li><a href="https://github.com/connorm-lab/">GitHub</a></li>
@@ -43,11 +43,20 @@
 
           <article class="project">
             <h3 class="project-name">
+              <a href="/projects/rihla-fragrances/">Rihla Fragrances — static site with a serverless AWS backend</a>
+            </h3>
+            <p class="project-desc">The website for my small Adelaide perfume business, moved off Shopify: static pages on a Cloudflare
+            Worker, with an AWS Lambda that checks, stores and forwards enquiries.</p>
+            <p class="project-stack">Cloudflare Workers · Turnstile · AWS Lambda · DynamoDB · SNS · SES · CloudWatch</p>
+            <p class="project-hook">Why every enquiry is saved before any email is attempted.</p>
+          </article>
+
+          <article class="project">
+            <h3 class="project-name">
               <a href="/projects/this-site/">This site — Cloudflare Workers static assets</a>
             </h3>
-            <p class="project-desc">This is a static site served by Cloudflare Workers.  It is deployed from a Git repository
-            on every push to the main branch, with preview deployments for other branches and no web server to maintain.
-            It was first hosted on Azure Static Web Apps and later moved to Cloudflare.</p>
+            <p class="project-desc">A static site on Cloudflare Workers, deployed from Git with preview builds for branches. It started
+            on Azure Static Web Apps.</p>
             <p class="project-stack">Cloudflare Workers · Cloudflare DNS · Git integration · Wrangler</p>
             <p class="project-hook">The deployment that failed after the move, caused by a single
             stray character in a folder name.</p>
@@ -55,22 +64,11 @@
 
           <article class="project">
             <h3 class="project-name">
-              <a href="/projects/rihla-fragrances/">Rihla Fragrances — static site with a serverless AWS backend</a>
-            </h3>
-            <p class="project-desc">The website for my small Adelaide perfume business, moved off Shopify. Static pages on a Cloudflare Worker,
-            with an AWS Lambda that checks, stores and forwards enquiries.</p>
-            <p class="project-stack">Cloudflare Workers · Turnstile · AWS Lambda · DynamoDB · SNS · SES · CloudWatch</p>
-            <p class="project-hook">Why every enquiry is saved before any email is attempted.</p>
-          </article>
-
-          <article class="project">
-            <h3 class="project-name">
               <a href="/projects/shortener/">URL shortener — Azure Container App</a>
             </h3>
-            <p class="project-desc">A small FastAPI service, first built in a local Docker container, then moved to Azure.  It has multi-architecture
-            image builds, a managed Postgres backend, and database credentials pulled from an 
-            Azure Key Vault at runtime using a managed identity rather than stored anywhere in the
-            image or the repo.</p>
+            <p class="project-desc">A small FastAPI service, first built in a local Docker container, then moved to Azure, with
+            multi-architecture images, managed PostgreSQL and a database credential held in Key Vault and read
+            using a managed identity.</p>
             <p class="project-stack">FastAPI · SQLAlchemy · Alembic · GitHub Actions · GHCR · Azure Container Apps · Azure Key Vault · Docker</p>
             <p class="project-hook">Covers a new revision that never became healthy, traced through the container logs
             to a file missing from the image.</p>
@@ -80,10 +78,8 @@
             <h3 class="project-name">
               <a href="/projects/shortener-infra/">Infrastructure as code — Terraform</a>
             </h3>
-            <p class="project-desc"> This project is a rebuilding of the shortener's
-            Azure footprint in Terraform so the environment can be torn down and recreated rather than
-            clicked together once and never touched again.  It covers provider configuration, resource naming,
-            and recovering the infrastructure state after a partial/failed apply. </p>
+            <p class="project-desc">The shortener's Azure environment rebuilt in Terraform, so it can be destroyed and recreated
+            instead of clicked together once.</p>
             <p class="project-stack">Terraform · azurerm provider</p>
             <p class="project-hook">What to do when an apply fails halfway and the state file
             no longer matches what's actually deployed.</p>
@@ -93,37 +89,30 @@
             <h3 class="project-name">
               <a href="/projects/homelab/">Homelab — self-hosted service stack</a>
             </h3>
-            <p class="project-desc">A small set of services running on a Raspberry Pi for family use.
-            It includes a reverse proxy, internal DNS server with ad filtering, a wiki, a LAN-only mail server,
-            and file sharing.  All running in Docker containers so they are rebuildable from configuration
-            rather than memory.  Also includes a backup script running nightly as a cron job to an external USB.</p>
-            <p class="project-stack">Docker Compose · Caddy · Pi-hole · Unbound · BookStack · MariaDB</p>
-            <p class="project-hook">Includes the restore rehearsal that failed, and why the
-            database port had to stay unchanged even after remapping the published ports.</p>
+            <p class="project-desc">Family services on a Raspberry Pi, run in Docker behind a reverse proxy: ad-filtering DNS, a wiki,
+            file sharing and a LAN-only mail server, with nightly backups to a USB drive.</p>
+            <p class="project-stack">Docker Compose · Caddy · Pi-hole · Unbound · BookStack · MariaDB · docker-mailserver</p>
+            <p class="project-hook">The bug a restore rehearsal found: a database port that should not have changed
+            when the published ports did.</p>
           </article>
 
           <article class="project">
             <h3 class="project-name">
               <a href="/projects/remote-access/">VPN — remote homelab access without port forwarding</a>
             </h3>
-            <p class="project-desc">This project was to set up a VPN service running on my Raspberry Pi so my
-            internal services could be reached from outside the house without exposing anything to
-            the public internet.  Using a mesh VPN with subnet routing and split DNS, so internal hostnames
-            resolve correctly from a laptop on someone else's network.</p>
-            <p class="project-stack">Tailscale · split DNS · Linux networking</p>
-            <p class="project-hook">Why subnet routes are opt-in on Linux and silently ignored
-            everywhere else, and how a throughput problem was traced to offload settings.</p>
+            <p class="project-desc">Access to the homelab from outside the house without exposing it to the internet, with Pi-hole
+            resolving internal names over the VPN.</p>
+            <p class="project-stack">Tailscale · Pi-hole · Linux networking</p>
+            <p class="project-hook">Why services would not load by name from a Linux laptop, and the one client setting
+            that fixed it.</p>
           </article>
 
           <article class="project">
             <h3 class="project-name">
               <a href="/projects/identity/">Identity and mail for a custom domain</a>
             </h3>
-            <p class="project-desc">This was a project of mine to set up
-            my own Microsoft 365 tenant with my existing Azure/Entra ID subscription, with the
-            intention to set it up for use with my family internally for collaboration.  The process
-            included custom domain verification, shared mailboxes, and hardware security key enrolment
-            for my global admin accounts.</p>
+            <p class="project-desc">A Microsoft 365 tenant for my family on a custom domain, with shared mailboxes and hardware
+            security keys on the global admin accounts.</p>
             <p class="project-stack">Entra ID · Exchange Online · DKIM · DMARC · FIDO2</p>
             <p class="project-hook">Staged DMARC rollout from monitoring through to enforcement
             without silently dropping legitimate mail.</p>

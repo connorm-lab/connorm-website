@@ -37,7 +37,7 @@ Changes are pushed to a `staging` branch first for a preview, then merged into `
 - Each project is `public/projects/<slug>/index.html`, served at `/projects/<slug>/`.
 - There are no templates or includes. The `<head>`, skip link, masthead and footer are duplicated in every page, so a shared change must be made in each one.
 - A project is listed by hand in two places: the project list in `public/index.html` and the nav list in `public/404.html`.
-- Both lists link to `homelab`, `remote-access` and `identity`, which are still to be written. The owner will provide notes; leave the broken links until then.
+- Both lists link to `identity`, which is still to be written. The owner will provide notes; leave the broken link until then.
 - Use root-relative references (`/styles.css`, `/projects/shortener/`).
 ## Styling and writing
 
