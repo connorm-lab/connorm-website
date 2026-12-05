@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rihla catalogue — product data in S3 and CloudFront — Connor Mulholland</title>
+  <meta name="description" content="How the Rihla Fragrances product catalogue works: a JSON file and WebP photos in a private S3 bucket, served through CloudFront to a static page, and the problems along the way.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="page">
+
+    <header class="masthead masthead--project">
+      <p class="backlink"><a href="/projects/rihla-fragrances/">← Rihla Fragrances</a></p>
+      <h1 class="project-title">Rihla catalogue — product data in S3 and CloudFront</h1>
+      <p class="project-summary">A public product catalogue for Rihla Fragrances, on the Cloudflare-hosted static
+      site. The product data is a JSON file and some photos in S3, with no server code to run.</p>
+      <p class="meta">Updated December 2026 · <a href="https://rihlafragrances.com.au">Visit the live site</a> · <a href="https://github.com/connorm-lab/rihla-site/tree/main/docs/catalogue">Operations docs</a></p>
+    </header>
+
+    <main id="main" class="prose">
+
+      <section class="section" aria-labelledby="overview-heading">
+        <h2 class="section-heading" id="overview-heading">What it is for</h2>
+
+        <p>The site needed a way to show what the business sells and in which sizes. The catalogue does that with a
+        photo grid: tabs for Sprays and Rollers and for each brand's collection, with 72 products
+        in 80 sizes across two brands. Each size is marked in or out of stock, and prices are shown publicly.</p>
+
+        <p>It is not a shop. There is no cart or checkout, and customers still use the enquiry form to order.
+        The constraint was the same as for the rest of the site: low cost and little to maintain.</p>
+      </section>
+
+      <section class="section" aria-labelledby="how-heading">
+        <h2 class="section-heading" id="how-heading">How it works</h2>
+
+        <p>Product data is one file, <code>catalogue.json</code>, plus a WebP photo per product size. Both sit in a
+        private S3 bucket. CloudFront serves them using Origin Access Control, so the bucket is never public and
+        only the distribution can read it. The catalogue page fetches the JSON from a URL held in
+        <code>config.js</code>, which chooses the test or production path by hostname, then builds the grid in the browser.</p>
+
+        <figure class="figure">
+          <ol class="flow">
+
+            <li class="flow-stage">
+              <p class="flow-where">Browser</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Load the catalogue page</h3>
+                <p class="flow-detail">The static page reads the data URL from <code>config.js</code> and fetches the JSON.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">CloudFront</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Serve from cache</h3>
+                <p class="flow-detail">A custom cache policy includes the <code>Origin</code> header in the cache key, so cross-origin responses stay correct.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">S3</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Fetch on a cache miss</h3>
+                <p class="flow-detail">The private bucket holds <code>catalogue.json</code> and the photos, readable only through Origin Access Control.</p>
+              </div>
+            </li>
+
+            <li class="flow-stage">
+              <p class="flow-where">Browser</p>
+              <div class="flow-body">
+                <h3 class="flow-title">Render the grid</h3>
+                <p class="flow-detail">Tabs group products by type and collection, and each size shows its own stock state.</p>
+              </div>
+            </li>
+
+          </ol>
+          <figcaption class="figcaption">Test and production use separate paths in the same bucket.</figcaption>
+        </figure>
+
+        <h3 class="sub-heading">Keeping the data up to date</h3>
+        <p>There is no admin interface. Three small routines, all run from the command line, cover the work:</p>
+        <ul>
+          <li><strong>Photos.</strong> A script converts supplier photos to 600×800 WebP, named after the product and size.</li>
+          <li><strong>New products.</strong> <code>merge_catalogue.py</code> adds new products to the live JSON without touching existing stock flags, so adding a batch cannot undo stock changes made since the last upload.</li>
+          <li><strong>Stock.</strong> <code>set_stock.py</code> marks sizes in or out of stock by name and size, for quick updates after an event.</li>
+        </ul>
+      </section>
+
+      <section class="section" aria-labelledby="decisions-heading">
+        <h2 class="section-heading" id="decisions-heading">Decisions worth explaining</h2>
+
+        <h3 class="sub-heading">S3 and CloudFront rather than a database</h3>
+        <p>I considered two alternatives. DynamoDB behind a Lambda API would allow queries and a future admin page,
+        but it adds code to write, secure and monitor for a catalogue that is mostly static data. Keeping the
+        JSON in the site repository would be simplest, but every stock change would become a commit and a deploy,
+        and the photos would bloat the repository. S3 behind CloudFront costs almost nothing and has no code to run,
+        and stock changes go live without a deploy.</p>
+
+        <h3 class="sub-heading">A private bucket with Origin Access Control</h3>
+        <p>The bucket has no public access. The data is public anyway, but a private bucket means the only way in is through the distribution, so objects cannot be reached by guessing S3 URLs.</p>
+
+        <h3 class="sub-heading">Public prices, and the product as the unit</h3>
+        <p>Prices are shown on the page, which keeps the data model simple: each size carries its own price, photo
+        and stock flag. The cost is that the file is readable by anyone, so it cannot hold anything private.</p>
+
+        <h3 class="sub-heading">A short cache lifetime</h3>
+        <p>Objects are uploaded with <code>max-age=300</code>, so a stock change shows within about five minutes,
+        and the cache is invalidated when it needs to be sooner.</p>
+      </section>
+
+      <section class="section" aria-labelledby="incidents-heading">
+        <h2 class="section-heading" id="incidents-heading">What broke</h2>
+
+        <h3 class="sub-heading">CORS worked in curl and failed in browsers</h3>
+        <p>The first version used CloudFront's managed SimpleCORS response headers policy. Requests made with
+        <code>curl</code> returned the right headers, but the browser blocked the fetch. Because the
+        response varies by origin, the cache needs to know about the <code>Origin</code> header, and the managed
+        cache policy ignores it, so a response cached for one origin could be handed to another.</p>
+        <p>The fix was two changes: CORS rules on the S3 bucket for the live, <code>www</code> and preview origins, and a custom cache policy
+        with <code>Origin</code> in the cache key. A new hostname, such as a local server, now has to be
+        added to the bucket's CORS rules before it can load the data.</p>
+
+        <h3 class="sub-heading">Stock changes that did not appear</h3>
+        <p>After I marked a product out of stock, the page kept showing it in stock. Uploads made through the S3
+        console had lost their <code>Cache-Control</code> header, so CloudFront fell back to its default lifetime
+        and served the old copy for up to 24 hours.</p>
+        <p>I now upload with the AWS CLI, which sets <code>max-age=300</code> explicitly, and create an invalidation
+        after an urgent change. The upload commands are written down in the operations docs so the console is not
+        the easy path.</p>
+
+        <h3 class="sub-heading">A logo link that covered the whole header</h3>
+        <p>On the site's subpages, including the catalogue page, clicking anywhere in the band beside the logo went to the homepage. The link wrapped
+        an image displayed as a block, so its clickable area stretched across the whole width of the page header. It was a
+        layout bug in the site's own CSS rather than anything in the catalogue. The fix was to size the link to the
+        logo, 200 px wide, and let the image fill it. The layout did not change.</p>
+
+        <p class="aside">The CORS and cache problems shared a cause: both were CloudFront behaving exactly as
+        configured, with a configuration that was fine for <code>curl</code> and wrong for a browser. The lesson I
+        took is to test cross-origin features from a real page on the real hostname before calling them done.</p>
+      </section>
+
+      <section class="section" aria-labelledby="limits-heading">
+        <h2 class="section-heading" id="limits-heading">Known limitations and next steps</h2>
+
+        <p><strong>Stock is edited by hand.</strong> It means running a script and an upload from the command line. There
+        is no admin interface.</p>
+
+        <p><strong>Prices and stock are public.</strong> Anyone can read the whole file, so it can never hold
+        wholesale costs or customer data.</p>
+
+        <p><strong>It is not infrastructure as code.</strong> The bucket, distribution and policies were created in the
+        console. Writing them in Terraform is planned, and the operations docs record the settings in the meantime.</p>
+      </section>
+
+      <section class="section" aria-labelledby="stack-heading">
+        <h2 class="section-heading" id="stack-heading">Stack</h2>
+
+        <dl class="skills">
+          <div class="skill-group">
+            <dt>Site</dt>
+            <dd>HTML, CSS, JavaScript, Cloudflare Workers static assets</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Data</dt>
+            <dd>JSON catalogue, WebP images, AWS S3 (private bucket), CloudFront with Origin Access Control</dd>
+          </div>
+          <div class="skill-group">
+            <dt>Tooling</dt>
+            <dd>Python scripts (standard library), AWS CLI</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" aria-labelledby="related-heading">
+        <h2 class="section-heading" id="related-heading">Related</h2>
+        <p>The rest of the site is covered in
+        <a href="/projects/rihla-fragrances/website/">Rihla website — static site with a serverless AWS backend</a>.</p>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><a href="/">All projects</a> · Last updated December 2026.</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>
